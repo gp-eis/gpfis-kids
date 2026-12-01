@@ -200,7 +200,7 @@ body.front #rep{display:none}   /* My Report (app/report): inside Ruby only; the
 <button id="mbk" aria-label="My Speaking Book"><img src="art/pages/1/cover.webp" alt=""><b>My Speaking Book</b><span class="dots"><i></i><i></i><i></i><i></i></span></button>
 <div id="toast"></div><div id="flash"></div>
 <div id="player" hidden><div class="box"><button class="round x" id="closeV" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="#4a2508" stroke-width="4" stroke-linecap="round"/></svg></button><div id="vbody" style="width:100%;height:100%;display:grid;place-items:center"></div></div></div>
-<script>(function(){var V="mwvhhwqd";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../voice/clips.js?v=mwvhhwqd"></script><script src="../kit/voice.js?v=mwvhhwqd"></script><script src="../kit/track.js?v=mwvhhwqd"></script><script src="../kit/vctl.js?v=mwvhhwqd"></script><script src="vendor/say.js?v=mwvhhwqd"></script><script src="vendor/myvoice.js?v=mwvhhwqd"></script>
+<script>(function(){var V="mx4qosqf";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../voice/clips.js?v=mx4qosqf"></script><script src="../kit/voice.js?v=mx4qosqf"></script><script src="../kit/track.js?v=mx4qosqf"></script><script src="../kit/vctl.js?v=mx4qosqf"></script><script src="vendor/say.js?v=mx4qosqf"></script><script src="vendor/myvoice.js?v=mx4qosqf"></script>
 <script>
 (function () {
   'use strict';
@@ -523,7 +523,7 @@ body.front #rep{display:none}   /* My Report (app/report): inside Ruby only; the
       if (parts(w)[id]) burst(b, 10, 100);
       if (window.GPTrack) GPTrack.play('lgr', id, { week: w });   // the shared GPFIS counter: how many times each quest was opened (kept on this device)
       if (id === 'watch') return play('videos/A-1-w' + w + '-essay.mp4', seen => { if (parts(w).watch) return; if (seen) give('watch'); else toast('Watch to the end to get the star!', '끝까지 보면 별을 받아요'); });   // a star means complete: the video has to be watched (to 90%)
-      if (id === 'abc') { sessionStorage.setItem('lgr2.abc', w); return flash(() => { location.href = 'book/index.html?set=a&back=' + encodeURIComponent('../kingdom.html#/w/' + w); }); }
+      if (id === 'abc') { sessionStorage.setItem('lgr2.abc', w); return flash(() => { location.href = 'book/index.html?set=' + 'abcd'[w - 1] + '&back=' + encodeURIComponent('../kingdom.html#/w/' + w); }); }
       if (id === 'sheet') { sessionStorage.setItem('lgr2.sheet', w); return flash(() => { location.href = 'sheet/index.html?w=' + w + '&back=' + encodeURIComponent('../kingdom.html#/w/' + w); }); }
       if (id === 'dictation') { sessionStorage.setItem('lgr2.dict', w); return flash(() => { location.href = 'dictation/index.html?w=' + w + '&back=' + encodeURIComponent('../kingdom.html#/w/' + w); }); }
     }; });
@@ -562,4 +562,4 @@ body.front #rep{display:none}   /* My Report (app/report): inside Ruby only; the
   }
   addEventListener('hashchange', route); route();
 })();
-</script><script src="vendor/rotate.js?v=mwvhhwqd" data-base=""></script><script src="../ext/home.js?v=mwvhhwqd" data-home="../demo/street.html"></script></body></html>
+</script><script src="vendor/rotate.js?v=mx4qosqf" data-base=""></script><script src="../ext/home.js?v=mx4qosqf" data-home="../demo/street.html"></script></body></html>

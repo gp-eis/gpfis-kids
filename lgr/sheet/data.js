@@ -413,7 +413,18 @@ window.LGR_SHEETS = [
    "We play with a ball.",
    "I love my red ball."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "What do I kick?",
+   "Where does the ball roll?",
+   "What do I throw?",
+   "Who catches the ball?",
+   "How does the ball bounce?",
+   "What do I hit?",
+   "Where does the ball go?",
+   "What do we play with?",
+   "What color is my ball?"
+  ],
   "start": [
    "ball",
    "apple",
@@ -468,7 +479,18 @@ window.LGR_SHEETS = [
    "A balloon pops!",
    "I want a new balloon."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What do I blow up?",
+   "What gets big?",
+   "What do I hold?",
+   "Where does the balloon float?",
+   "What pushes the balloon?",
+   "What flies away?",
+   "What do I chase?",
+   "What pops?",
+   "What do I want?"
+  ],
   "start": [
    "cat",
    "balloon",
@@ -523,7 +545,18 @@ window.LGR_SHEETS = [
    "A bat hears very well.",
    "I like the little bat."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "Where does a bat live?",
+   "When does a bat sleep?",
+   "How does a bat hang?",
+   "When does a bat wake up?",
+   "Where does a bat fly?",
+   "What does a bat flap?",
+   "What does a bat eat?",
+   "How does a bat hear?",
+   "What do I like?"
+  ],
   "start": [
    "bat",
    "door",
@@ -578,7 +611,18 @@ window.LGR_SHEETS = [
    "I dream sweet dreams.",
    "I love my soft bed."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What do I make?",
+   "Where do I jump?",
+   "Who reads me a book?",
+   "What do I hug?",
+   "Where do I lie?",
+   "What do I close?",
+   "Where do I sleep?",
+   "What do I dream?",
+   "What do I love?"
+  ],
   "start": [
    "duck",
    "bed",
@@ -633,7 +677,18 @@ window.LGR_SHEETS = [
    "A bird lays an egg.",
    "A bird sleeps in the nest."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "Where does the bird sit?",
+   "What does the bird sing?",
+   "What does the bird spread?",
+   "Where does the bird fly?",
+   "What does the bird find?",
+   "What does the bird eat?",
+   "What does the bird make?",
+   "What does the bird lay?",
+   "Where does the bird sleep?"
+  ],
   "start": [
    "bird",
    "bus",
@@ -688,7 +743,18 @@ window.LGR_SHEETS = [
    "I wave to my friend.",
    "I walk into my school."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "Where does the bus stop?",
+   "What opens?",
+   "What do I get on?",
+   "Where do I sit?",
+   "Where does the bus go?",
+   "Which way does the bus turn?",
+   "What does the bus carry?",
+   "Who do I wave to?",
+   "Where do I walk?"
+  ],
   "start": [
    "apple",
    "dog",
@@ -743,7 +809,18 @@ window.LGR_SHEETS = [
    "I eat the cake.",
    "We share the cake."
   ],
-  "q10": null,
+  "q10": [
+   "Who makes the cake?",
+   "Who do I help?",
+   "What do we bake?",
+   "How does the cake smell?",
+   "What do I put on the cake?",
+   "What do we sing?",
+   "What do I blow out?",
+   "Who cuts the cake?",
+   "What do I eat?",
+   "What do we share?"
+  ],
   "start": [
    "cake",
    "bed",
@@ -798,7 +875,18 @@ window.LGR_SHEETS = [
    "I put on my cap again.",
    "I love my red cap."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What do I wear?",
+   "What shines?",
+   "What does my cap cover?",
+   "What blows?",
+   "What flies off?",
+   "What do I run after?",
+   "What do I catch?",
+   "What do I put on again?",
+   "What color is my cap?"
+  ],
   "start": [
    "ax",
    "cap",
@@ -853,7 +941,18 @@ window.LGR_SHEETS = [
    "I clean the windows.",
    "I like our red car."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "Who drives the car?",
+   "Where do I sit?",
+   "How does the car go?",
+   "Where does the car stop?",
+   "Which way does the car turn?",
+   "Who parks the car?",
+   "What do we wash?",
+   "What do I clean?",
+   "What do I like?"
+  ],
   "start": [
    "car",
    "door",
@@ -908,7 +1007,18 @@ window.LGR_SHEETS = [
    "Mom reads the card.",
    "Mom smiles."
   ],
-  "q10": null,
+  "q10": [
+   "What do I make?",
+   "What do I fold?",
+   "What do I draw?",
+   "What do I paint?",
+   "What do I write?",
+   "What do I put on the card?",
+   "Who gets the card?",
+   "Who opens the card?",
+   "Who reads the card?",
+   "What does Mom do?"
+  ],
   "start": [
    "bat",
    "card",
@@ -963,7 +1073,18 @@ window.LGR_SHEETS = [
    "I pet my cat.",
    "My cat sleeps on my lap."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What does my cat say?",
+   "What does my cat drink?",
+   "What does my cat eat?",
+   "What does my cat play with?",
+   "How does my cat run?",
+   "Where does my cat jump?",
+   "What does my cat climb?",
+   "What do I pet?",
+   "Where does my cat sleep?"
+  ],
   "start": [
    "cat",
    "bus",
@@ -1018,7 +1139,18 @@ window.LGR_SHEETS = [
    "I wash my cup.",
    "I put my cup on the shelf."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What do I pick up?",
+   "What do I pour?",
+   "What do I drink from?",
+   "What do I fill my cup with?",
+   "What do I drop?",
+   "What spills?",
+   "What do I clean?",
+   "What do I wash?",
+   "Where do I put my cup?"
+  ],
   "start": [
    "desk",
    "cup",
@@ -1073,7 +1205,18 @@ window.LGR_SHEETS = [
    "Dad hugs me.",
    "Dad says “Good night.”"
   ],
-  "q10": null,
+  "q10": [
+   "Who do I love?",
+   "Who wakes me up?",
+   "Who cooks breakfast?",
+   "Where does Dad drive me?",
+   "How does Dad work?",
+   "What does Dad play with me?",
+   "What does Dad read me?",
+   "Who helps me?",
+   "Who hugs me?",
+   "What does Dad say?"
+  ],
   "start": [
    "dad",
    "bed",
@@ -1128,7 +1271,18 @@ window.LGR_SHEETS = [
    "I clean my desk.",
    "I keep my desk neat."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "Where do I sit?",
+   "What do I open?",
+   "Where do I read?",
+   "What do I write?",
+   "What do I draw?",
+   "What do I cut?",
+   "What do I glue?",
+   "What do I clean?",
+   "How do I keep my desk?"
+  ],
   "start": [
    "desk",
    "cat",
@@ -1183,7 +1337,18 @@ window.LGR_SHEETS = [
    "I feed my dog.",
    "My dog sleeps by my bed."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What barks?",
+   "What does my dog wag?",
+   "Where does my dog run?",
+   "How does my dog jump?",
+   "What does my dog dig?",
+   "What does my dog find?",
+   "What do I walk?",
+   "What do I feed?",
+   "Where does my dog sleep?"
+  ],
   "start": [
    "bus",
    "dog",
@@ -1238,7 +1403,18 @@ window.LGR_SHEETS = [
    "I hug my doll.",
    "I put my doll to bed."
   ],
-  "q10": null,
+  "q10": [
+   "What do I have?",
+   "What do I hold?",
+   "What do I brush?",
+   "What do I dress?",
+   "Where does my doll sit?",
+   "What do I give my doll?",
+   "Who do I sing to?",
+   "Where do I take my doll?",
+   "What do I hug?",
+   "Where do I put my doll?"
+  ],
   "start": [
    "doll",
    "cup",
@@ -1293,7 +1469,18 @@ window.LGR_SHEETS = [
    "We eat cookies.",
    "I love my grandma."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "What does someone knock on?",
+   "Where do I run?",
+   "What do I open?",
+   "Who comes in?",
+   "What does Grandma give me?",
+   "What do I close?",
+   "What do we do?",
+   "What do we eat?",
+   "Who do I love?"
+  ],
   "start": [
    "door",
    "ball",
@@ -1348,7 +1535,18 @@ window.LGR_SHEETS = [
    "A duck comes back.",
    "A duck sleeps by the pond."
   ],
-  "q10": null,
+  "q10": [
+   "What do I see?",
+   "What does a duck say?",
+   "Where does a duck walk?",
+   "Where does a duck swim?",
+   "Where does a duck dive?",
+   "What does a duck find?",
+   "What does a duck flap?",
+   "What flies away?",
+   "What comes back?",
+   "Where does a duck sleep?"
+  ],
   "start": [
    "cat",
    "duck",

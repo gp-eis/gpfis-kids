@@ -61,6 +61,17 @@ svg [class^="m-"],svg [class^="p-"],svg .open{transform-box:fill-box;transform-o
 @keyframes chop{0%,100%{rotate:1deg}50%{rotate:26deg}}
 .m-drift{animation:drift 9s ease-in-out infinite alternate}
 @keyframes drift{from{translate:-40px 0}to{translate:40px 0}}
+/* week 2: a thing that gets big, a thing that flies away, a thing that flaps or shakes, a slow ride across */
+.m-grow{animation:grow 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes grow{0%{scale:.55}60%,100%{scale:1}}
+.m-away{animation:away 3.4s ease-in infinite}
+@keyframes away{0%{translate:-60px 50px}100%{translate:40px -40px}}
+.m-flap{animation:flap .5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes flap{50%{scale:1 .9;translate:0 -8px}}
+.m-ride{animation:ride 3s ease-in-out infinite alternate}
+@keyframes ride{from{translate:-26px 0}to{translate:26px 0}}
+.m-shake{animation:shake .45s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes shake{25%{rotate:-4deg}75%{rotate:4deg}}
 .m-dash{animation:dash .6s linear infinite}
 @keyframes dash{from{translate:-30px 0;opacity:1}to{translate:50px 0;opacity:0}}
 .m-blink{animation:blink 1s ease-in-out infinite}

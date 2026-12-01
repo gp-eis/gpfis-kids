@@ -230,3 +230,7 @@ body.still *, body.still *::before, body.still *::after { animation: none !impor
 #isle .mbk.no { animation: shake .45s; }
 #isle .mbk.has { animation: mbkbob 1.8s ease-in-out infinite; } @keyframes mbkbob { 50% { transform: translateY(-8px); } }
 body.still #isle .mbk.has { animation: none; }
+/* sky coins: what clouds and treasure boxes give (stars come only from activities) */
+#coins { display: flex; align-items: center; gap: 8px; padding: 6px 20px 6px 8px; }
+#coins img { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 0 rgba(120, 80, 0, .35)); }
+#coins.bump { animation: bump .4s var(--boing); }

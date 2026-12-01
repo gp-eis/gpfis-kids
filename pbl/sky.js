@@ -48,8 +48,23 @@
   // wrote its empty save over it: seen on the live site), it is put back from the pages save, with its five stars.
   const heal = () => { try { const P = JSON.parse(localStorage.getItem('spbl.pages') || '{}'); let n = 0;
     for (const m in P) for (const w in P[m]) if (P[m][w] && P[m][w].book && P[m][w].book.ok && +w >= 1 && +w <= 4) { const b = S.built[m] = S.built[m] || []; if (!b.includes(w - 1)) { b.push(w - 1); b.sort(); } n++; }
-    if (S.stars < n * 5) S.stars = n * 5; } catch (e) {} };
+    } catch (e) {} };
   heal();
+  // STARS COME ONLY FROM THE ACTIVITIES (user, 27 Nov: too many stars came from the clouds and falling boxes). The star counter is
+  // worked out, never added to: every speaking star saved in the pages (0 to 3 an activity) plus five for each place built.
+  // Clouds and treasure boxes give SKY COINS instead (S.coins, their own counter), which will be for decorating the airship.
+  // A save from before this change kept its sky stars inside S.stars: they are turned into coins once.
+  const places = () => Object.values(S.built).reduce((n, b) => n + (b || []).length, 0);
+  const countStars = () => { let n = 0; try { const P = JSON.parse(localStorage.getItem('spbl.pages') || '{}'); for (const m in P) for (const w in P[m]) for (const id in P[m][w]) n += +((P[m][w][id] || {}).stars) || 0; } catch (e) {} return n + places() * 5; };
+  // WHAT THE COINS ARE FOR (user, 28 Nov): buying a different-LOOKING airship. Coins are kept as two totals that only ever grow,
+  // earned and spent, so that two open pages can never lose a purchase or hand coins back; what the child has = earned - spent.
+  // S.ships = the ships bought, S.ship = the one flying now ('' = the first, Rainbow ship).
+  const SHIPS = [['', 'Rainbow', '무지개', 0, 'art/ship.png'], ['candy', 'Candy', '사탕', 30, 'art/ships/candy.webp'], ['royal', 'Royal', '로열', 60, 'art/ships/royal.webp'],
+    ['sunset', 'Sunset', '노을', 90, 'art/ships/sunset.webp'], ['snow', 'Snow', '눈', 120, 'art/ships/snow.webp']];
+  if (typeof S.earned !== 'number') { S.earned = typeof S.coins === 'number' ? S.coins : Math.max(0, (S.stars || 0) - places() * 5); S.spent = 0; }
+  if (!Array.isArray(S.ships)) S.ships = []; if (typeof S.ship !== 'string' || (S.ship && !S.ships.includes(S.ship))) S.ship = '';
+  const coins = () => Math.max(0, S.earned - S.spent);
+  S.coins = coins(); S.stars = countStars();
   // SAVING NEVER LOSES A BUILT PLACE (24 Nov): another tab, or the demo filler, may have written the save after this page read it.
   // So each save first reads what is stored and keeps every built place and the higher star count from it.
   // A page opened by a direct book link (#book=1-1, the Hall of Fame) is only a visit: it does not write the airship save at all.
@@ -57,7 +72,7 @@
   const save = () => { if (VISIT) return; try {
     const o = JSON.parse(localStorage.getItem(KEY) || '{}');
     heal();
-    if (o && o.v === 2) { for (const n in (o.built || {})) { const mine = S.built[n] = S.built[n] || []; for (const i of o.built[n]) if (!mine.includes(i)) mine.push(i); } if (o.stars > S.stars) S.stars = o.stars; }
+    if (o && o.v === 2) { for (const n in (o.built || {})) { const mine = S.built[n] = S.built[n] || []; for (const i of o.built[n]) if (!mine.includes(i)) mine.push(i); } if (o.earned > S.earned) S.earned = o.earned; if (o.spent > S.spent) S.spent = o.spent; for (const k of (o.ships || [])) if (!S.ships.includes(k)) S.ships.push(k); } S.coins = coins(); S.stars = countStars();
     localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const built = n => S.built[n] || [], done = n => built(n).length >= 4, open = n => n === 1 || done(n - 1);
 
@@ -128,14 +143,24 @@
   }
   const low = s => s.charAt(0).toLowerCase() + s.slice(1), chat = (a, level = 1) => Crew.say(Array.isArray(a) ? Crew.pick(a) : a, { level });
   let chatT = 0; const maybe = a => { if (performance.now() - chatT > 14000) { chatT = performance.now(); chat(a, 0); } };
-  function addStars(n) { S.stars += n; $('#stars span').textContent = S.stars; again($('#stars'), 'bump'); save(); }
+  function addStars() { S.stars = countStars(); $('#stars span').textContent = S.stars; again($('#stars'), 'bump'); save(); }   // the count is worked out again (a place was built, or an activity was finished)
+  function addCoins(n) { S.earned += n; S.coins = coins(); $('#coins span').textContent = S.coins; again($('#coins'), 'bump'); save(); }
+  // the airship the child is flying: the two layers of the ship (hull, and the front rail that hides the crew's legs) show its picture
+  const shipSrc = () => (SHIPS.find(x => x[0] === S.ship) || SHIPS[0])[4];
+  function dressShip() { const src = shipSrc(); shipEl.querySelectorAll('img.hull, img.front').forEach(im => { if (im.getAttribute('src') !== src) im.src = src; }); }
+  // the shop (hangar.js) asks through these: buy a ship with coins (it is kept for ever and flown at once), or switch to one already owned
+  const Shop = { list: SHIPS, coins, owned: k => !k || S.ships.includes(k), current: () => S.ship,
+    use(k) { if (!Shop.owned(k)) return false; S.ship = k; dressShip(); save(); return true; },
+    buy(k) { const it = SHIPS.find(x => x[0] === k); if (!it || Shop.owned(k) || coins() < it[3]) return false;
+      S.spent += it[3]; S.ships.push(k); S.ship = k; S.coins = coins(); $('#coins span').textContent = S.coins; again($('#coins'), 'bump'); dressShip(); save();
+      snd.win(); setTimeout(snd.boing, 300); burst(W / 2, 300, 50, 460); crewJump(); return true; } };
   const mk = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; (parent || world).appendChild(e); return e; };
   const rnd = (a, b) => a + Math.random() * (b - a);
-  // a star that flies from where something was caught up to the counter
+  // a sky coin that flies from where something was caught up to the coin counter
   function flyStar(x, y, n) {
-    const e = mk('img', 'flystar', stage); e.src = 'art/star.png'; e.style.left = x + 'px'; e.style.top = y + 'px';
-    requestAnimationFrame(() => requestAnimationFrame(() => { e.style.left = W - 90 + 'px'; e.style.top = '40px'; e.style.width = '34px'; }));
-    setTimeout(() => { e.remove(); addStars(n); }, 650);
+    const e = mk('img', 'flystar', stage); e.src = 'art/coin.png'; e.style.left = x + 'px'; e.style.top = y + 'px';
+    requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('#coins').getBoundingClientRect(), o = pt({ clientX: c.left + 30, clientY: c.top + c.height / 2 }); e.style.left = o.x + 'px'; e.style.top = o.y + 'px'; e.style.width = '34px'; }));
+    setTimeout(() => { e.remove(); addCoins(n); }, 650);
   }
   const tapPt = ev => pt(ev);
 
@@ -154,7 +179,7 @@
       I.el.classList.toggle('locked', !open(I.n)); I.el.classList.toggle('done', done(I.n));
       I.el.querySelector('em').textContent = open(I.n) ? built(I.n).length + '/4' : '?';
     }
-    $('#stars span').textContent = S.stars;
+    S.stars = countStars(); S.coins = coins(); $('#stars span').textContent = S.stars; $('#coins span').textContent = S.coins; dressShip();
   }
   const puffs = [], crates = [], gulls = [], clouds = [];
   function newPuff(s) {
@@ -227,12 +252,13 @@
     const sx = ship.x, sy = ship.y - 30;
     for (const s of puffs) if (s.on && Math.hypot(s.x - sx, s.y - sy) < 140) {
       s.on = false; s.el.classList.add('got'); snd.poof(); snd.ding(collected++); for (let j = 0; j < 6; j++) puff(s.x + rnd(-40, 40), s.y + rnd(-25, 25), 12);
-      flyStar((s.x - cam.x) * z, (s.y - cam.y) * z, 1); crewJump(); maybe(['Got it!', 'Yay, a cloud!', 'Nice catch!', 'One more star!', 'So fluffy!']);
+      flyStar((s.x - cam.x) * z, (s.y - cam.y) * z, 1); crewJump(); maybe(['Got it!', 'Yay, a cloud!', 'Nice catch!', 'So fluffy!']);
       setTimeout(() => newPuff(s), 15000);
     }
+    // a caught treasure box: three coins fly up one after another, with no words (user, 28 Nov: no added dialogue)
     for (const c of crates) {
       c.y += 46 * dt; c.x += Math.sin(T + c.end) * 14 * dt;
-      if (c.on && Math.hypot(c.x - sx, c.y - sy) < 150) { c.on = false; c.el.style.opacity = 0; snd.win(); burst(c.x, c.y, 30, 380, true); flyStar((c.x - cam.x) * z, (c.y - cam.y) * z, 3); crewJump(); toast('Treasure! Three stars! <small>보물!</small>'); setTimeout(() => newCrate(c), 6000); }
+      if (c.on && Math.hypot(c.x - sx, c.y - sy) < 150) { c.on = false; c.el.style.opacity = 0; snd.win(); burst(c.x, c.y, 30, 380, true); { const fx0 = (c.x - cam.x) * z, fy0 = (c.y - cam.y) * z; [0, 1, 2].forEach(j => setTimeout(() => flyStar(fx0 + (j - 1) * 46, fy0, 1), j * 130)); } crewJump(); setTimeout(() => newCrate(c), 6000); }
       if (c.y > c.end) newCrate(c);
       c.el.style.transform = `translate(${c.x}px,${c.y}px)`;
     }
@@ -503,7 +529,7 @@
     mates.forEach(m => m.classList.add('in'));
     // the room: each thing in it is one worksheet page (room.js). ok = the show and tell is done
     wipe(() => Room.open({ month: cur.n, week: i + 1, done: ok => {
-      mates.forEach(m => m.classList.remove('in')); markBook();
+      mates.forEach(m => m.classList.remove('in')); markBook(); refresh();   // the stars earned inside show on the counter at once
       setTimeout(() => { if (ok && !visit) build(i, el); else { busy = false; if (ok) { toast('You did it again! <small>또 해냈어요!</small>'); mates.forEach(m => again(m, 'jump')); mc.forEach(c => c.pose('cheer', 1100)); } } }, 900);
     } }));
   }
@@ -518,7 +544,7 @@
     const r = el.getBoundingClientRect(), o = pt({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
     setTimeout(() => { burst(o.x, o.y, 40, 420); for (let n = 0; n < 8; n++) puff(o.x + rnd(-120, 120), o.y + 50 + rnd(-10, 20), 16, false); }, 400);
     mates.forEach(m => again(m, 'jump')); mc.forEach(c => c.pose('cheer', 1500));
-    (S.built[cur.n] = built(cur.n)).push(i); addStars(5); refresh(); busy = false;
+    (S.built[cur.n] = built(cur.n)).push(i); addStars(); refresh(); busy = false;
     if (done(cur.n)) setTimeout(party, 1700);
   }
   let conf = 0;
@@ -567,6 +593,6 @@
   const gs = h.match(/stand=(\d)/); if (gs && pic) setTimeout(() => crewTo(gs[1] - 1), 900);
   const zm = h.match(/zoom=([\d.]+)/); if (zm) z = zt = Math.max(.42, Math.min(1, +zm[1]));
   window.__kit = { wipe, snd, burst, puff, pt, toast, again, W: () => W };
-  window.__sky = { S, ship, ISL, ISLES, land, toggleMap, goShip, where: () => at, plot: i => plot(i, pic.querySelectorAll('.plot')[i]), state: () => ({ mode, busy, near: near && near.n, stars: S.stars, built: S.built, map: mapEl.classList.contains('on') }) };
+  window.__sky = { S, ship, ISL, ISLES, Shop, land, toggleMap, goShip, where: () => at, plot: i => plot(i, pic.querySelectorAll('.plot')[i]), state: () => ({ mode, busy, near: near && near.n, stars: S.stars, built: S.built, map: mapEl.classList.contains('on') }) };
   requestAnimationFrame(frame);
 })();

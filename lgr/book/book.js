@@ -54,7 +54,7 @@
     const [my, ...rest] = B.title.split(' '), c = B.cover;
     page.innerHTML = '<div class="cover" style="--c:' + meta.color + '"><svg class="art" viewBox="0 0 948 632" preserveAspectRatio="xMidYMid slice"><rect y="470" width="948" height="162" fill="rgba(43,45,58,.14)"/>' +
       S.item(c[0], c[1], c[2], c[3], c[4], 'float') + '</svg><p class="kick">' + SET.name.toUpperCase() + ' · ' + (SET.books.indexOf(meta) + 1) + '</p><h1>' + my + '<br><span>' + rest.join(' ') + '</span></h1>' +
-      '<div class="aa">A a</div>' + (B.draft ? '<span class="tag">draft text</span>' : '') + '</div>';
+      '<div class="aa">' + (SET.letter || 'A') + ' ' + (SET.letter || 'A').toLowerCase() + '</div>' + (B.draft ? '<span class="tag">draft text</span>' : '') + '</div>';
   }
   function activity() {
     let round = 0;

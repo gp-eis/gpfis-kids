@@ -84,6 +84,7 @@
     fish: (x, y, s) => '<g class="m-float" transform="translate(' + x + ' ' + y + ') scale(' + s / 170 + ')"><path d="M20 50 Q70 0 130 50 Q70 100 20 50Z" fill="' + C.hot + '"/><path d="M120 50 L170 14 L170 86Z" fill="' + C.hot + '"/><circle cx="50" cy="44" r="8" fill="' + C.ink + '"/></g>',
     meat: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s / 170 + ')"><rect x="96" y="60" width="74" height="20" rx="10" fill="#fff"/><circle cx="168" cy="60" r="12" fill="#fff"/><circle cx="168" cy="80" r="12" fill="#fff"/><ellipse cx="66" cy="70" rx="62" ry="50" fill="' + C.clay + '"/><ellipse cx="54" cy="62" rx="24" ry="16" fill="' + C.tomato + '"/></g>',
     arcs: (x, y, s) => '<path class="m-blink" d="M' + x + ' ' + y + ' q40 -50 80 -40 M' + (x + 20) + ' ' + (y + 50) + ' q50 -30 90 -10" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>',
+    notes: (x, y, s) => [['♪', 0, 60, -10], ['♫', 90, 20, 8], ['♪', 190, 80, 14]].map((n, i) => '<text class="m-float" style="animation-delay:' + i * .4 + 's" x="' + (x + n[1]) + '" y="' + (y + n[2] + 60) + '" font-size="' + 90 * (s || 1) + '" fill="#2b2d42" transform="rotate(' + n[3] + ' ' + (x + n[1]) + ' ' + (y + n[2]) + ')">' + n[0] + '</text>').join(''),
     hill: (x, y, w) => '<path d="M' + (x - 60) + ' 482 Q' + (x + w / 2) + ' ' + (y - 160) + ' ' + (x + w + 60) + ' 482Z" fill="' + C.grass + '"/>',
     spark: (x, y, s) => '<g class="m-blink" transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M30 0 L38 22 L60 30 L38 38 L30 60 L22 38 L0 30 L22 22Z" fill="#fff"/><path d="M80 50 L84 62 L96 66 L84 70 L80 82 L76 70 L64 66 L76 62Z" fill="#fff"/></g>',
     hole: (x, y, w) => '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + 60) + '" rx="' + w / 2 + '" ry="56" fill="' + C.bark + '"/><ellipse cx="' + (x + w / 2) + '" cy="' + (y + 72) + '" rx="' + w / 2.6 + '" ry="36" fill="' + C.ink + '"/>',
@@ -119,7 +120,15 @@
     tree: [526, 507, "apple/tree"], basket: [479, 488, "apple/basket"], bag: [473, 446, "apple/bag"], tap: [392, 246, "apple/tap"],
     arrow: [483, 135, "arrow/arrow"], target: [449, 460, "arrow/target"], bow: [192, 537, "arrow/bow"], box: [519, 326, "arrow/box"], pencil: [350, 354, "arrow/pencil"], fish: [474, 356, "arrow/fish"],
     ax: [634, 224, "ax/ax"], "dad-hold": [312, 622, "ax/dad-hold"], "dad-carry": [311, 619, "ax/dad-carry"], log: [236, 351, "ax/log"], split: [371, 344, "ax/split"], shed: [523, 440, "ax/shed"], shedlock: [481, 433, "ax/shedlock"],
-    meat: [304, 391, "misc/meat"], cookie: [322, 310, "misc/cookie"], "cookie-round": [302, 301, "misc/cookie-round"], anthill: [459, 275, "misc/anthill"] };
+    meat: [304, 391, "misc/meat"], cookie: [322, 310, "misc/cookie"], "cookie-round": [302, 301, "misc/cookie-round"], anthill: [459, 275, "misc/anthill"],
+    // week 2 (letter B): the six things are the worksheet's own pictures (art/b); the poses with the ball are one ChatGPT sheet (art/ball)
+    ball: [329, 334, "b/ball"], balloon: [254, 457, "b/balloon"], bat: [547, 313, "b/bat"], bed: [449, 414, "b/bed"], bird: [365, 353, "b/bird"], bus: [529, 335, "b/bus"],
+    "ball-kick": [432, 410, "ball/kick"], "ball-throw": [325, 472, "ball/throw"], "ball-catch": [257, 436, "ball/catch"], "ball-hit": [469, 425, "ball/hit"], "ball-both": [455, 427, "ball/both"], "ball-hug": [328, 426, "ball/hug"],
+    "balloon-have": [360, 466, "balloon/have"], "balloon-blow": [334, 381, "balloon/blow"], "balloon-hold": [318, 400, "balloon/hold"], "balloon-chase": [339, 416, "balloon/chase"], "balloon-pop": [389, 394, "balloon/pop"], "balloon-wish": [310, 421, "balloon/wish"],
+    "bat-sleep": [252, 314, "bat/sleep"], "bat-hang": [349, 319, "bat/hang"], "bat-fly": [384, 226, "bat/fly"], "bat-flap": [358, 228, "bat/flap"], "bat-eat": [340, 246, "bat/eat"], "bat-hear": [225, 232, "bat/hear"], "bat-cave": [370, 262, "bat/cave"], "bat-girl": [406, 419, "bat/girl"],
+    "bed-make": [405, 351, "bed/make"], "bed-jump": [306, 439, "bed/jump"], "bed-read": [366, 417, "bed/read"], "bed-hug": [276, 373, "bed/hug"], "bed-lie": [318, 381, "bed/lie"], "bed-close": [340, 347, "bed/close"], "bed-sleep": [331, 388, "bed/sleep"], "bed-dream": [387, 294, "bed/dream"],
+    "bird-sit": [438, 298, "bird/sit"], "bird-sing": [249, 244, "bird/sing"], "bird-spread": [316, 277, "bird/spread"], "bird-fly": [313, 271, "bird/fly"], "bird-find": [417, 250, "bird/find"], "bird-eat": [340, 254, "bird/eat"], "bird-make": [459, 275, "bird/make"], "bird-lay": [353, 299, "bird/lay"], "bird-sleep": [336, 282, "bird/sleep"],
+    "bus-stop": [395, 269, "bus/stop"], "bus-door": [350, 237, "bus/door"], "bus-geton": [320, 327, "bus/geton"], "bus-window": [301, 309, "bus/window"], "bus-kids": [424, 301, "bus/kids"], "bus-wavegirl": [216, 305, "bus/wavegirl"], "bus-waveboy": [167, 302, "bus/waveboy"], "bus-school": [365, 335, "bus/school"], "bus-walk": [248, 333, "bus/walk"] };
   const pic = (f, x, y, w, h, cls) => "<image" + (cls ? " class=\"" + cls + "\"" : "") + " href=\"art/" + f + ".webp\" x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h + "\"/>";
   for (const k in IMG) { ITEMS[k] = [IMG[k][0], IMG[k][1], () => pic(IMG[k][2], 0, 0, IMG[k][0], IMG[k][1])]; delete P[k]; }
   // Joined from separate ChatGPT parts so each part can move: the jaw opens, the tail wags, the legs step.
@@ -138,7 +147,7 @@
   ITEMS["dad-chop"] = [480, 760, () => pic("ax/dad-up", 0, 0, 344, 748, "f-a") + pic("ax/dad-down", 30, 190, 436, 566, "f-b")];
   ITEMS["ant-top"] = [1010, 860, () => "<g transform=\"translate(1010 0) scale(-1 1)\">" + ITEMS.ant[2]() + "</g>"];
 
-  const MOTION = { hop: 'm-hop', float: 'm-float', zoom: 'm-zoom', zoomr: 'm-zoomr', swim: 'm-swim', wag: 'm-wag', fall: 'm-fall', chop: 'm-chop', drift: 'm-drift' };
+  const MOTION = { hop: 'm-hop', float: 'm-float', zoom: 'm-zoom', zoomr: 'm-zoomr', swim: 'm-swim', wag: 'm-wag', fall: 'm-fall', chop: 'm-chop', drift: 'm-drift', grow: 'm-grow', away: 'm-away', flap: 'm-flap', ride: 'm-ride', shake: 'm-shake' };
   function item(name, x, y, w, rot, cls, extra) {
     const [vw, vh, draw] = ITEMS[name], s = w / vw;
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ') rotate(' + (rot || 0) + ' ' + vw / 2 + ' ' + vh / 2 + ')"><g class="' + (MOTION[cls] || '') + (name === 'alligator-mouth' ? ' open' : '') + '">' + draw(extra) + '</g></g>';

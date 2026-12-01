@@ -260,6 +260,23 @@
               905 x 1280 units (U() turns the worksheet's 595-wide drawing units into those), from the saved answers d
      The activities themselves (what the child taps) are in ACTS below, one per page, in the same order. */
   const U = v => +(v * 1.521).toFixed(1), INKB = '#2f6fdb', REDV = '#e23939';
+  // ---- drawing the answers of weeks 2-4 on the printed page (the worksheet's own units, see worksheets/fresh-math/fm-01-shapes-around-us/sheets.cjs) ----
+  const regP = (cx, cy, r, n, rot = -90) => Array.from({ length: n }, (_, k) => { const a = (rot + k * 360 / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const atP = (pts, x, y, s = 1) => pts.map(([a, b]) => [x + a * s, y + b * s]);
+  const UP = pts => pts.map(p => U(p[0]) + ',' + U(p[1])).join(' '), polyU = (pts, fill, st = '') => `<polygon points="${UP(pts)}" fill="${fill}" ${st}/>`;
+  const loopU = (pts, c = REDV, w = 6) => `<polygon points="${UP(pts)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const lineU = (a, b, c = INKB, w = 5) => `<line x1="${U(a[0])}" y1="${U(a[1])}" x2="${U(b[0])}" y2="${U(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const tickU = (x, y, s = 26) => `<path d="M${U(x + s * .18)} ${U(y + s * .52)} L${U(x + s * .42)} ${U(y + s * .8)} L${U(x + s * .86)} ${U(y + s * .16)}" fill="none" stroke="${REDV}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const numU = (x, y, t, w = 26, h = w, fs = 34) => `<text x="${U(x + w / 2)}" y="${U(y + h / 2) + fs * .36}" font-size="${fs}" text-anchor="middle" fill="${INKB}">${t}</text>`;
+  const txtU = (x, y, t, fs = 26) => `<text x="${U(x)}" y="${U(y) + fs * .36}" font-size="${fs}" text-anchor="middle" fill="${INKB}">${t}</text>`;
+  const GOLDF = 'rgba(255,204,61,.6)', TRIST = `stroke="${REDV}" stroke-width="5" stroke-linejoin="round"`;
+  // the museum's eight shapes (week 4, page 8) and the city's four buildings (week 3, page 8): the same drawing online and in the book
+  const MSH = (k, x, y, r, u = v => v, attr = '') => k === 0 ? `<circle cx="${u(x)}" cy="${u(y)}" r="${u(r)}" ${attr}/>` : k === 1 ? `<ellipse cx="${u(x)}" cy="${u(y)}" rx="${u(r * 1.2)}" ry="${u(r * .75)}" ${attr}/>`
+    : `<polygon points="${(k === 2 ? regP(x, y + r * .15, r * 1.1, 3) : k === 3 ? [[x - r * .8, y + r * .8], [x + r * .9, y + r * .8], [x - r * .8, y - r * .9]] : k === 4 ? [[x - r * .82, y - r * .82], [x + r * .82, y - r * .82], [x + r * .82, y + r * .82], [x - r * .82, y + r * .82]]
+      : k === 5 ? [[x, y - r * 1.1], [x + r * .7, y], [x, y + r * 1.1], [x - r * .7, y]] : k === 6 ? regP(x, y + r * .05, r, 5) : regP(x, y, r, 6, 0)).map(p => u(p[0]) + ',' + u(p[1])).join(' ')}" ${attr}/>`;
+  const MCOL = ['#e3342f', '#f277a8', '#ffcc00', '#f6993f', '#2f6fdb', '#9b6fd6', '#8b5cf6', '#4da863'], MFAM = [0, 0, 1, 1, 2, 2, 3, 3];
+  const CITYP = (k, x, b, s = 1) => (k === 0 ? [[-28, 0], [28, 0], [28, -56], [-28, -56]] : k === 1 ? [[-22, 0], [22, 0], [22, -96], [-22, -96]] : k === 2 ? [[-34, 0], [14, 0], [34, -43.6], [-14, -43.6]] : [[-34, 0], [34, 0], [18, -50], [-18, -50]]).map(([a, c]) => [x + a * s, b + c * s]);
+  const CCOL = ['#2f6fdb', '#4da863', '#9b6fd6', '#f6993f'];
   const WEEKS = { '1-0': [
     { t: 'A Tiny Dot', act: 'Draw dots. Name them A, B, C, D.', says: [['What does a point show? Say it!', '점은 무엇을 나타낼까요? 말해 봐요!', 'A point <b>shows a place</b>. Maths can start with one tiny dot.', '점은 자리를 나타내요. 수학은 작은 점 하나에서 시작해요.']],
       ans: d => (d.d || []).map((box, i) => box.map(([nx, ny], k) => { const x = U(66 + i * 120 + 14 + nx * 72), y = U(506 + ny * 86); return `<circle cx="${x}" cy="${y}" r="9" fill="${REDV}"/><text x="${x + 13}" y="${y - 7}" font-size="26" fill="${INKB}">${'ABCD'[k]}</text>`; }).join('')).join('') },
@@ -277,22 +294,77 @@
     { t: 'The Round World', act: 'Find the rule. Then count the circles in the town.', says: [['What would you build with circles? Say it!', '동그라미로 무엇을 만들고 싶나요? 말해 봐요!', 'I can draw a circle to build a <b>round town</b>.', '나는 동그라미를 그려서 둥근 마을을 만들 수 있어요.']],
       ans: d => [495, 519].map(x => `<circle cx="${U(x)}" cy="${U(507)}" r="${U(10)}" fill="#f277a8"/>`).join('') + [[358, '3'], [488, '4']].map(([x, t]) => `<text x="${U(x)}" y="${U(589)}" font-size="40" text-anchor="middle" fill="${INKB}">${t}</text>`).join('') },
     { t: 'My Circle Gallery', act: 'Make 3 circles for your gallery.', says: [['Why is every shape special? Say it!', '모든 도형은 왜 특별할까요? 말해 봐요!', 'Every shape is special because each one is <b>different</b>.', '모든 도형은 저마다 달라서 특별해요.']],
-      ans: d => (d.c || []).map((col, i) => `<circle cx="${U(136 + i * 156)}" cy="${U(510)}" r="${U(34)}" fill="${col}"/>`).join('') }] };
+      ans: d => (d.c || []).map((col, i) => `<circle cx="${U(136 + i * 156)}" cy="${U(510)}" r="${U(34)}" fill="${col}"/>`).join('') }],
+    /* weeks 2-4 (user, 28 Nov 2026: "work on the full month activity"): the same make-up as week 1. Each sentence has the page's
+       TRACED LINE as its main point; where the page's Think question does not lead to it, the online question is changed. */
+    '1-1': [
+    { t: 'Three Little Dots', act: 'Join 3 dots. Make a triangle in each box.', says: [['How do three dots make a triangle? Say it!', '점 세 개로 어떻게 삼각형을 만들까요? 말해 봐요!', 'Three dots make a <b>triangle</b> when we join them.', '점 세 개를 이으면 삼각형이 돼요.']],
+      ans: d => (d.t || []).map((T, q) => polyU(T.map(([c, r]) => [66 + q * 120 + 16 + c * 26, 476 + r * 26]), GOLDF, TRIST)).join('') },
+    { t: 'Meet the Triangle', act: 'Color the triangles. How many?', says: [['How many sides does a triangle have? Say it!', '삼각형은 변이 몇 개일까요? 말해 봐요!', 'A triangle has <b>three sides</b> and three vertices.', '삼각형은 변이 세 개, 꼭짓점이 세 개예요.']],
+      ans: d => [regP(92, 498 + 6.12, 40.12, 3), regP(292, 498 + 6.12, 40.12, 3, 90), atP([[-14, -38], [18, 32], [-30, 32]], 92, 582), atP([[-42, 22], [42, 22], [26, -20]], 292, 582)].map(p => polyU(p, GOLDF)).join('') + numU(476, 520, 4, 60, 48) },
+    { t: 'Same or Different?', act: 'Measure each side (cm).', says: [['How do we know if the sides are the same? Say it!', '변의 길이가 같은지 어떻게 알까요? 말해 봐요!', 'We <b>measure the three sides</b> to see if they are the same.', '세 변을 재어 보면 같은지 알 수 있어요.']],
+      ans: d => [[118, 616, 3], [86, 558, 3], [151, 558, 3], [280, 616, 2], [256, 556, 3], [305, 556, 3], [442, 616, 4], [374, 558, 3], [454, 546, 5]].map(([x, y, n]) => txtU(x, y, n, 24)).join('') },
+    { t: 'Equilateral Triangle', act: 'Make 2 equilateral triangles on the dots: small and big.', says: [['What is special about an equilateral triangle? Say it!', '정삼각형은 무엇이 특별할까요? 말해 봐요!', 'In an equilateral triangle, all three sides are <b>equal</b>.', '정삼각형은 세 변의 길이가 모두 같아요.']],
+      ans: d => (d.t || []).map((T, q) => polyU(T.map(([i, j]) => [80 + (i + q * 8) * 28 + (j % 2) * 14, 470 + j * 24.25]), GOLDF, TRIST)).join('') },
+    { t: 'Isosceles Triangle', act: 'Find the triangles with only 2 same marks.', says: [['How many sides are equal in an isosceles triangle? Say it!', '이등변삼각형은 몇 개의 변이 같을까요? 말해 봐요!', 'In an isosceles triangle, <b>two sides are equal</b>.', '이등변삼각형은 두 변의 길이가 같아요.']],
+      ans: d => [0, 3, 4].map(k => tickU(96 + k * 82 - 13, 572)).join('') },
+    { t: 'Scalene Triangle', act: 'Equilateral, isosceles or scalene?', says: [['What is special about a scalene triangle? Say it!', '부등변삼각형은 무엇이 특별할까요? 말해 봐요!', 'In a scalene triangle, all three sides are <b>different</b>.', '부등변삼각형은 세 변의 길이가 모두 달라요.']],
+      ans: d => [3, 1, 2, 2, 3, 1].map((n, k) => numU(96 + k * 82 - 20, 568, n, 40)).join('') },
+    { t: 'Triangles in Our Life', act: 'Count the triangles in the bridge.', says: [['Why is a roof a triangle? Say it!', '지붕은 왜 삼각형일까요? 말해 봐요!', 'A roof is a triangle because triangles are <b>strong</b>.', '삼각형은 튼튼해서 지붕은 삼각형이에요.']],
+      ans: d => numU(140, 600, 7) },
+    { t: 'Different Sides, Different Beauty', act: 'My Triangle Museum: make one of each on the dots.', says: [['Triangles look different. Is that wrong? Say it!', '삼각형은 모양이 달라요. 그게 틀린 걸까요? 말해 봐요!', '<b>Different is not wrong</b>. We are all special.', '다른 것은 틀린 게 아니에요. 우리는 모두 특별해요.']],
+      ans: d => (d.t || []).map((T, q) => polyU(T.map(([i, j]) => [66 + q * 160 + 22 + i * 26 + (j % 2) * 13, 484 + j * 22.52]), GOLDF, TRIST)).join('') }],
+    '1-2': [
+    { t: 'Four Little Dots', act: 'Join 1 → 2 → 3 → 4 → 1. Find the quadrilateral.', says: [['How do we make a quadrilateral? Say it!', '사각형은 어떻게 만들까요? 말해 봐요!', '<b>Join the four dots</b> in order to make a quadrilateral.', '점 네 개를 차례로 이으면 사각형이 돼요.']],
+      ans: d => loopU(atP([[0, 0], [90, -10], [100, 70], [-6, 80]], 90, 492)) + loopU(atP([[0, 0], [96, 80], [96, 0], [0, 80]], 290, 486)) + tickU(124, 590, 28) },
+    { t: 'Meet the Quadrilateral', act: 'Find the quadrilaterals. How many?', says: [['How many vertices does a quadrilateral have? Say it!', '사각형은 꼭짓점이 몇 개일까요? 말해 봐요!', 'A quadrilateral has four sides, and it has <b>four vertices</b>.', '사각형은 변이 네 개, 꼭짓점이 네 개예요.']],
+      ans: d => [0, 2, 4].map(k => tickU(96 + k * 80 - 13, 552)).join('') + numU(504, 592, 3) },
+    { t: 'Square', act: 'Measure the sides (cm). Then find the squares.', says: [['What is special about a square? Say it!', '정사각형은 무엇이 특별할까요? 말해 봐요!', 'In a square, all four sides are <b>equal</b>.', '정사각형은 네 변의 길이가 모두 같아요.']],
+      ans: d => txtU(70, 512, 3, 24) + txtU(179, 512, 3, 24) + [0, 2].map(k => tickU(243 + k * 80, 570)).join('') },
+    { t: 'Rectangle', act: 'Count the spaces. Then make a 4 by 2 rectangle.', says: [['Is a square a rectangle too? Why? Say it!', '정사각형도 직사각형일까요? 왜 그럴까요? 말해 봐요!', 'A square is a <b>rectangle</b> too, because it has four right angles.', '정사각형도 직사각형이에요. 직각이 네 개 있으니까요.']],
+      ans: d => numU(118, 568, 5) + numU(198, 568, 3) + polyU([[290, 470], [394, 470], [394, 522], [290, 522]], 'rgba(77,168,99,.3)', `stroke="#2f8a4f" stroke-width="6" stroke-linejoin="round"`) },
+    { t: 'Rhombus', act: 'Square or rhombus? Count them.', says: [['How is a rhombus like a square? Say it!', '마름모는 정사각형과 어떤 점이 같을까요? 말해 봐요!', 'A rhombus has <b>four equal sides</b>, like a square.', '마름모는 정사각형처럼 네 변의 길이가 같아요.']],
+      ans: d => [atP([[-23.4, -23.4], [23.4, -23.4], [23.4, 23.4], [-23.4, 23.4]], 92, 508), atP([[0, -30], [30, 0], [0, 30], [-30, 0]], 256, 508), atP([[-16.2, -16.2], [16.2, -16.2], [16.2, 16.2], [-16.2, 16.2]], 502, 508)].map(p => polyU(p, 'rgba(47,111,219,.55)')).join('')
+        + [atP([[-30, 17.3], [10, 17.3], [30, -17.3], [-10, -17.3]], 174, 508), atP([[0, -38], [22, 0], [0, 38], [-22, 0]], 420, 508)].map(p => polyU(p, 'rgba(77,168,99,.6)')).join('') + numU(196, 570, 3, 52, 40) + numU(448, 570, 2, 52, 40) },
+    { t: 'Parallelogram and Trapezoid', act: 'Color the parallel pairs. How many pairs?', says: [['Do parallel lines ever meet? Say it!', '평행선은 서로 만날까요? 말해 봐요!', '<b>Parallel lines never meet</b>, like train tracks.', '평행선은 기찻길처럼 절대 만나지 않아요.']],
+      ans: d => { const S = [atP([[-60, 26], [30, 26], [60, -26], [-30, -26]], 120, 510), atP([[-62, 30], [62, 30], [30, -28], [-30, -28]], 300, 510), atP([[-56, 30], [56, 30], [56, -30], [-56, -30]], 466, 510)], e = (p, i, c) => lineU(p[i], p[(i + 1) % 4], c, 7);
+        return e(S[0], 0, REDV) + e(S[0], 2, REDV) + e(S[0], 1, INKB) + e(S[0], 3, INKB) + e(S[1], 0, REDV) + e(S[1], 2, REDV) + e(S[2], 0, REDV) + e(S[2], 2, REDV) + e(S[2], 1, INKB) + e(S[2], 3, INKB) + numU(134, 572, 2) + numU(314, 572, 1) + numU(480, 572, 2); } },
+    { t: 'Quadrilaterals Around Us', act: 'Match each thing to its shape.', says: [['What shape is a door? Say it!', '문은 어떤 모양일까요? 말해 봐요!', 'A door is a <b>rectangle</b> with four right angles.', '문은 직각이 네 개 있는 직사각형이에요.']],
+      ans: d => [147, 307, 467, 147, 307, 307].map((x, i) => lineU([92 + i * 82, 534], [x, 568])).join('') },
+    { t: 'Four Sides, Many Ways', act: 'My Quadrilateral City: build with four-sided shapes.', says: [['Are all quadrilaterals the same? Say it!', '사각형은 모두 똑같을까요? 말해 봐요!', '<b>Four sides, many ways</b>. Different shapes make a strong team.', '변은 네 개, 모양은 여러 가지. 서로 다른 모양이 튼튼한 팀을 만들어요.']],
+      ans: d => (d.b || []).map((k, i) => polyU(CITYP(k, 104 + i * 78, 560, .8), CCOL[k], `stroke="#2b2d3a" stroke-width="3" stroke-linejoin="round"`)).join('') }],
+    '1-3': [
+    { t: 'What Is a Polygon?', act: 'Find the polygons. How many?', says: [['What is a polygon? Say it!', '다각형은 무엇일까요? 말해 봐요!', 'A polygon is <b>closed</b> and has straight sides.', '다각형은 닫혀 있고 변이 곧아요.']],
+      ans: d => [0, 3, 5].map(k => tickU(96 + k * 80 - 13, 552)).join('') + numU(504, 592, 3) },
+    { t: 'Pentagon', act: 'Join the dots in order. Then count.', says: [['How many vertices does a pentagon have? Say it!', '오각형은 꼭짓점이 몇 개일까요? 말해 봐요!', 'A pentagon has five sides and <b>five vertices</b>.', '오각형은 변이 다섯 개, 꼭짓점이 다섯 개예요.']],
+      ans: d => loopU(regP(140, 528, 56, 5)) + loopU(atP([[-46, 46], [46, 46], [46, -6], [0, -50], [-46, -6]], 340, 532)) + numU(496, 488, 5) + numU(496, 538, 5) },
+    { t: 'Hexagon', act: 'Count the hexagons.', says: [['How many sides does a hexagon have? Say it!', '육각형은 변이 몇 개일까요? 말해 봐요!', 'A hexagon has <b>six sides</b>, and hexagons fit with no gaps.', '육각형은 변이 여섯 개이고, 빈틈없이 딱 맞아요.']],
+      ans: d => numU(296, 520, 7, 28) },
+    { t: 'Heptagon', act: 'Join the dots in order. Count. Then find the heptagon.', says: [['How many sides does a heptagon have? Say it!', '칠각형은 변이 몇 개일까요? 말해 봐요!', 'A heptagon has <b>seven sides</b>, one more than a hexagon.', '칠각형은 변이 일곱 개예요. 육각형보다 하나 더 많아요.']],
+      ans: d => loopU(regP(130, 530, 58, 7)) + numU(270, 488, 7) + numU(270, 538, 7) + tickU(417, 566) },
+    { t: 'Octagon', act: 'Join the 8 dots. Color your stop sign red.', says: [['How many sides does an octagon have? Say it!', '팔각형은 변이 몇 개일까요? 말해 봐요!', 'An octagon has <b>eight sides</b>, like a stop sign.', '팔각형은 정지 표지판처럼 변이 여덟 개예요.']],
+      ans: d => polyU(regP(150, 530, 62, 8, -67.5), 'rgba(226,57,57,.8)', `stroke="${REDV}" stroke-width="6" stroke-linejoin="round"`) + numU(340, 488, 8) + numU(340, 538, 8) },
+    { t: 'Count the Sides and Vertices', act: 'Fill in the table.', says: [['What is the polygon rule? Say it!', '다각형의 규칙은 무엇일까요? 말해 봐요!', '<b>Sides and vertices match</b>. They have the same number.', '변과 꼭짓점은 짝이 맞아요. 개수가 같아요.']],
+      ans: d => [3, 4, 5, 6, 7, 8].map((n, i) => numU(318, 486 + i * 22, n, 22, 22, 24) + numU(388, 486 + i * 22, n, 22, 22, 24)).join('') + numU(500, 545, 10, 26, 26, 26) },
+    { t: 'Polygons in Our World', act: 'Match each thing to its polygon.', says: [['Where do you see polygons? Say it!', '다각형은 어디에서 볼 수 있을까요? 말해 봐요!', '<b>Polygons are everywhere</b>, on roofs, windows and signs.', '다각형은 지붕, 창문, 표지판 등 어디에나 있어요.']],
+      ans: d => [1, 4, 5, 3, 0, 2].map((j, i) => lineU([92 + i * 82, 534], [92 + j * 82, 560])).join('') },
+    { t: 'A World Made of Differences', act: 'My Shape Museum: put a shape in each gallery.', says: [['What did you learn from the shapes? Say it!', '도형에게서 무엇을 배웠나요? 말해 봐요!', '<b>Every shape is special</b>, from one tiny dot to a polygon.', '작은 점 하나부터 다각형까지, 모든 도형은 특별해요.']],
+      ans: d => (d.g || []).map((k, i) => MSH(k, 66 + i * 120 + 54, 522, 34, U, `fill="${MCOL[k]}"`)).join('') }] };
   // shared by the activities and by the book: where six dots go for "a straight line", "a round shape", "a star"; and which thing is a circle or an oval
   const FORMS = [[-80, -48, -16, 16, 48, 80].map(x => [x, 0]), [0, 1, 2, 3, 4, 5].map(k => [62 * Math.cos((k * 60 - 90) * Math.PI / 180), 62 * Math.sin((k * 60 - 90) * Math.PI / 180)]),
     [[0, 0]].concat([0, 1, 2, 3, 4].map(k => [70 * Math.cos((k * 72 - 90) * Math.PI / 180), 70 * Math.sin((k * 72 - 90) * Math.PI / 180)]))];
   const COV = [['plate', 'circle'], ['egg', 'oval'], ['coin', 'circle'], ['mirror', 'oval'], ['clock', 'circle'], ['balloon', 'oval']];
   const track = (what, week) => { try { if (window.GPTrack) GPTrack.play('fm', what, { week }); } catch (e) {} };   // 'video' | 'game' | 'talk', for the star board and the reports
-  const ACTS = {
-    '1-0': () => new Promise(finish => {
+  /* one week of month 1: wi = 0..3 (circles, triangles, quadrilaterals, polygons). Week 1 has a lesson video; weeks 2-4 have none yet. */
+  const mkWeek = wi => () => new Promise(finish => { const KEY = '1-' + wi, WN = wi + 1, WT = BOOKS[1].weeks[wi].t, VID = wi === 0 ? 'video/fm01-week1-circles' : null;
       const c = $('#card'), SH = [   // the four shapes of the worksheet's activity, in play order, with their vertices
         { n: 'triangle', col: '#ff8fa0', v: [[150, 52], [258, 240], [42, 240]], d: '<polygon points="150,52 258,240 42,240"/>' },
         { n: 'circle', col: '#7fd4ff', v: [], d: '<circle cx="150" cy="150" r="104"/>' },
         { n: 'square', col: '#8be28a', v: [[52, 52], [248, 52], [248, 248], [52, 248]], d: '<rect x="52" y="52" width="196" height="196"/>' },
         { n: 'oval', col: '#c9a2ff', v: [], d: '<ellipse cx="150" cy="150" rx="128" ry="78"/>' }];
       const NUM = ['One!', 'Two!', 'Three!', 'Four!'], NUMK = ['하나!', '둘!', '셋!', '넷!']; let alive = true, cur = -1, got = 0, lock = true, pgi = 0, onTap = null, done4 = null, talked = false;
-      const WK = WEEKS['1-0'], PD = () => { S.pgd = S.pgd || {}; return S.pgd['1-0'] = S.pgd['1-0'] || {}; };   // PD()[page] = that page's saved answers
-      c.innerHTML = `<div class="play"><button class="pill dback wkback"><span>←</span><span class="l">Planet<small>행성으로</small></span></button><div class="ptitle"><h2></h2><p></p></div><button class="pill ws">Worksheet page<small class="wsn">Week 1 · 01</small></button>
+      const WK = WEEKS[KEY], PD = () => { S.pgd = S.pgd || {}; return S.pgd[KEY] = S.pgd[KEY] || {}; };   // PD()[page] = that page's saved answers
+      c.innerHTML = `<div class="play"><button class="pill dback wkback"><span>←</span><span class="l">Planet<small>행성으로</small></span></button><div class="ptitle"><h2></h2><p></p></div><button class="pill ws">Worksheet page<small class="wsn">Week ${WN} · 01</small></button>
         <div class="pgs">${WK.map((_, i) => `<i data-i="${i}">${i + 1}</i>`).join('')}</div>
         <div class="shelf" hidden>${SH.map((q, i) => `<span class="slot" data-i="${i}"><svg viewBox="0 0 300 300"><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="16" stroke-linejoin="round">${q.d}</g></svg><b></b></span>`).join('')}</div>
         <img id="gy" src="art/gerry/wave.webp" alt=""><div id="gsay"></div><div class="arena"></div></div>`;
@@ -302,21 +374,21 @@
       const out = ok => { alive = false; if (gAudio) gAudio.pause(); if (window.Voice) Voice.stop(); clearInterval(gTick); c.hidden = true; c.onclick = null; c.innerHTML = ''; finish(ok); };
 
       /* 1 the lesson video */
-      const video = async () => { mode = 'video'; run++; onTap = null; pgi = -1; c.querySelector('.shelf').hidden = true; head('Week 1 · The World of Circles', 'Watch the lesson video.', 'Week 1', '1주로');
+      const video = async () => { mode = 'video'; run++; onTap = null; pgi = -1; c.querySelector('.shelf').hidden = true; head(`Week ${WN} · ${WT}`, 'Watch the lesson video.', 'Week ' + WN, WN + '주로');
         // the week's lesson video (forest-math/video/week1-circles, copied to world/video/): big play button, tap the picture to pause
-        A.innerHTML = `<div class="tv"><div class="scr vid"><video src="video/fm01-week1-circles.mp4" poster="video/fm01-week1-circles.jpg" playsinline preload="metadata"></video><button class="playb" aria-label="Play"></button></div></div>`;
+        A.innerHTML = `<div class="tv"><div class="scr vid"><video src="${VID}.mp4" poster="${VID}.jpg" playsinline preload="metadata"></video><button class="playb" aria-label="Play"></button></div></div>`;
         const v = A.querySelector('video'), pb = A.querySelector('.playb'); if (window.VCtl) VCtl.attach(A.querySelector('.scr.vid'));   // full screen + a time bar to switch on (vctl.js)
-        let seen = false; v.onplay = () => { if (!seen) { seen = true; track('video', 1); track('w1video', 1); S.vid = S.vid || {}; S.vid['1-0'] = 1; save(); } pb.hidden = true; if (gAudio) gAudio.pause(); if (window.Voice) Voice.stop(); clearInterval(gTick); if ($('#gy')) $('#gy').src = 'art/gerry/stand.webp'; };   // Gerry is quiet while the video talks
+        let seen = false; v.onplay = () => { if (!seen) { seen = true; track('video', WN); track(`w${WN}video`, WN); S.vid = S.vid || {}; S.vid[KEY] = 1; save(); } pb.hidden = true; if (gAudio) gAudio.pause(); if (window.Voice) Voice.stop(); clearInterval(gTick); if ($('#gy')) $('#gy').src = 'art/gerry/stand.webp'; };   // Gerry is quiet while the video talks
         v.onpause = () => { pb.hidden = false; }; v.onended = () => { pb.hidden = false; if ($('#gy')) $('#gy').src = 'art/gerry/thumb.webp'; if (mode === 'video') setTimeout(() => { if (alive && mode === 'video') hub(); }, 900); };   // back to the week screen by itself
         v.play().catch(() => {}); };
       /* the week screen: what is next (one card), Video, one big START, and My book: finished pages can be played again from the numbers */
       const hub = async cheer => { if (!alive) return; mode = 'hub'; run++; onTap = null; pgi = -1; quiet(); c.querySelector('.shelf').hidden = true;
-        const i = startPage(), done = allDone(), P = WK[i]; head('Week 1 · The World of Circles', '', 'Planet', '행성으로'); c.querySelector('.wsn').textContent = `Week 1 · ${String(i + 1).padStart(2, '0')}`;
+        const i = startPage(), done = allDone(), P = WK[i]; head(`Week ${WN} · ${WT}`, '', 'Planet', '행성으로'); c.querySelector('.wsn').textContent = `Week ${WN} · ${String(i + 1).padStart(2, '0')}`;
         c.querySelectorAll('.pgs i').forEach((d, k) => { d.classList.remove('on'); d.classList.toggle('ok', !!PD()[k]); d.classList.toggle('can', !!PD()[k] || k === i); });
-        A.innerHTML = `<div class="hub"><div class="hcard"><span class="hk">${done ? 'All 8 pages done!' : `Page ${i + 1} of 8`}</span><h2>${done ? 'Week 1 is finished!' : P.t}</h2><p>${done ? 'Open your Discussion Book, or play a page again.' : P.act}</p></div>
-          <div class="hbtn"><button class="hb hvideo"><img src="art/ic-video.png" alt=""><b>Video</b></button><button class="go hstart${done ? ' again' : ''}"><span class="l">${done ? 'PLAY AGAIN' : 'START'}<small>${done ? 'from page 1' : `Page ${i + 1} of 8`}</small></span></button><button class="hb hbook${done ? '' : ' locked'}"><img src="art/book.png" alt=""><b>My book</b></button></div></div>`;
+        A.innerHTML = `<div class="hub"><div class="hcard"><span class="hk">${done ? 'All 8 pages done!' : `Page ${i + 1} of 8`}</span><h2>${done ? `Week ${WN} is finished!` : P.t}</h2><p>${done ? 'Open your Discussion Book, or play a page again.' : P.act}</p></div>
+          <div class="hbtn">${VID ? '<button class="hb hvideo"><img src="art/ic-video.png" alt=""><b>Video</b></button>' : ''}<button class="go hstart${done ? ' again' : ''}"><span class="l">${done ? 'PLAY AGAIN' : 'START'}<small>${done ? 'from page 1' : `Page ${i + 1} of 8`}</small></span></button><button class="hb hbook${done ? '' : ' locked'}"><img src="art/book.png" alt=""><b>My book</b></button></div></div>`;
         if (cheer) { burst(W / 2, 360, 80, 15); gerry('Great talking! You get a star!', '말하기 최고! 별을 받아요!', 'cheer'); }
-        else if (!(S.vid || {})['1-0'] && !Object.keys(PD()).length) gerry("Hi! I'm Gerry! First, let's watch the video.", '안녕! 나는 게리야! 먼저 영상을 봐요.', 'point');
+        else if (VID && !(S.vid || {})[KEY] && !Object.keys(PD()).length) gerry("Hi! I'm Gerry! First, let's watch the video.", '안녕! 나는 게리야! 먼저 영상을 봐요.', 'point');
         else gerry(done ? 'You finished the week! Open your book.' : 'Press START!', done ? '이번 주를 다 했어요! 책을 열어 봐요.' : 'START를 눌러요!', 'point'); };
       /* 2 the game: catch the vertices of each shape as it flies in */
       const next = async () => { if (!alive || pgi !== 3) return; cur++; got = 0; lock = true;
@@ -368,7 +440,7 @@
            Progress is kept page by page, so a child who stops comes back to the next page. */
       const clamp = v => Math.max(0, Math.min(1, v)), SP = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
       const cx0 = () => (W * 1.01 + 490) / 2, good = (e, n = 12) => { const at = pt(e); burst(at[0], at[1], n, 6); };
-      const R = [
+      const R0 = [
         /* 01 A Tiny Dot: "Draw dots. Name them A, B, C, D." */
         ok => new Promise(res => { const need = [1, 2, 3, 4], put = need.map(() => []);
           A.innerHTML = `<svg class="pga" viewBox="0 0 760 470">${need.map((n, i) => `<g class="bx" data-i="${i}"><rect x="${10 + i * 190}" y="30" width="170" height="350" rx="26"/><text x="${95 + i * 190}" y="76" text-anchor="middle" font-size="27">${n} ${n > 1 ? 'dots' : 'dot'}</text><g class="ds"></g></g>`).join('')}</svg>`;
@@ -438,18 +510,239 @@
           onTap = e => { const sw = e.target.closest('.sw'); if (!sw || picked.length >= 3) return; const fr = A.querySelector(`.fr[data-i="${picked.length}"]`); fr.innerHTML = `<b style="background:${sw.dataset.c}"></b>`; fr.classList.add('ok'); picked.push(sw.dataset.c); snd.ding(picked.length); good(e, 16);
             if (picked.length === 3) { onTap = null; setTimeout(() => { if (ok()) { snd.win(); res({ c: picked }); } }, 700); } }; })];
       // what Gerry says when a page opens and when its activity is done
-      const INTRO = [['Tap in each box to draw the dots!', '상자마다 눌러서 점을 그려요!'], ['Tap six times in each box. Watch the dots move!', '상자마다 여섯 번 눌러요. 점이 움직이는 걸 봐요!'], ['Look at the red radius. How many spaces is it?', '빨간 반지름을 봐요. 몇 칸일까요?'],
+      const INTRO0 = [['Tap in each box to draw the dots!', '상자마다 눌러서 점을 그려요!'], ['Tap six times in each box. Watch the dots move!', '상자마다 여섯 번 눌러요. 점이 움직이는 걸 봐요!'], ['Look at the red radius. How many spaces is it?', '빨간 반지름을 봐요. 몇 칸일까요?'],
         ["Now let's play! Catch the vertices!", '이제 놀아요! 꼭짓점을 잡아요!'], ['Circle or oval? Tap the right box!', '동그라미일까요, 타원일까요? 맞는 상자를 눌러요!'], ['Find five round things!', '둥근 것 다섯 개를 찾아요!'],
         ['Find the rule. What comes next?', '규칙을 찾아요. 다음은 무엇일까요?'], ['Make your circle gallery. Tap a colour!', '동그라미 갤러리를 만들어요. 색을 눌러요!']];
-      const DONE = [['Great! Every dot has a name!', '잘했어요! 점마다 이름이 있어요!'], ['Same dots, new shapes!', '같은 점인데 새 모양이에요!'], ['Four radii, all the same length!', '반지름 네 개, 모두 길이가 같아요!'], null,
+      const DONE0 = [['Great! Every dot has a name!', '잘했어요! 점마다 이름이 있어요!'], ['Same dots, new shapes!', '같은 점인데 새 모양이에요!'], ['Four radii, all the same length!', '반지름 네 개, 모두 길이가 같아요!'], null,
         ['You sorted them all!', '모두 나눴어요!'], ['Five round things! Circles are all around us!', '둥근 것 다섯 개! 동그라미는 어디에나 있어요!'], ['Three big and four small. Well counted!', '큰 것 세 개, 작은 것 네 개. 잘 셌어요!'], ['What a lovely gallery!', '정말 멋진 갤러리예요!']];
+      /* ================= weeks 2-4: the pieces their pages share ================= */
+      const PS = pts => pts.map(p => `${+p[0].toFixed(1)},${+p[1].toFixed(1)}`).join(' '), sh = (pts, cls = 'sh') => `<polygon class="${cls}" points="${PS(pts)}"/>`, opn = pts => `<polyline class="ln" points="${PS(pts)}"/>`;
+      const panel = inner => { A.innerHTML = `<svg class="pga" viewBox="0 0 760 470"><rect class="pan" x="0" y="0" width="760" height="450" rx="30"/>${inner}</svg>`; return A.querySelector('svg'); };
+      const nope = (el, en, ko) => { if (el) { el.classList.remove('no'); void el.getBoundingClientRect(); el.classList.add('no'); } snd.nope(); if (en) gerry(en, ko, 'think'); };
+      const sidesOf = pts => pts.map((p, i) => [p, pts[(i + 1) % pts.length]]), cenOf = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+      // same-length marks on a side (as printed on the worksheet)
+      const tk = ([x1, y1], [x2, y2], n = 1) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+        return Array.from({ length: n }, (_, k) => { const o = (k - (n - 1) / 2) * 11, cx = mx + ux * o, cy = my + uy * o; return `<line class="tkm" x1="${cx - uy * 12}" y1="${cy + ux * 12}" x2="${cx + uy * 12}" y2="${cy - ux * 12}"/>`; }).join(''); };
+      // a ruler laid along a side, outside the shape; 1 cm = CMP units
+      const CMP = 44, ruler = (a, b, cen) => { let [x1, y1] = a, [x2, y2] = b; if (x2 < x1 - .5 || (Math.abs(x2 - x1) < .5 && y2 > y1)) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+        const L = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, n = Math.round(L / CMP), nx = -(y2 - y1) / L, ny = (x2 - x1) / L, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const out = ((mx + nx - cen[0]) ** 2 + (my + ny - cen[1]) ** 2) > ((mx - nx - cen[0]) ** 2 + (my - ny - cen[1]) ** 2) ? 1 : -1, y0 = out > 0 ? 9 : -43;
+        return { svg: `<g class="rul" transform="translate(${x1} ${y1}) rotate(${ang})"><rect x="-13" y="${y0}" width="${L + 26}" height="34" rx="7"/>${Array.from({ length: n + 1 }, (_, k) => `<line x1="${k * CMP}" y1="${out > 0 ? y0 : y0 + 34}" x2="${k * CMP}" y2="${out > 0 ? y0 + 11 : y0 + 23}"/><text x="${k * CMP}" y="${out > 0 ? y0 + 28 : y0 + 17}" text-anchor="middle" font-size="15">${k}</text>`).join('')}</g>`, at: [mx + nx * out * 24, my + ny * out * 24 + 9] }; };
+      // one question after another with number buttons, drawn in <g class="askg">: qs = [[label ("|" = new line), [values], right, hint, hintKo]]
+      const quiz = (ok, svg, qs, x = 650, hold) => { let i = 0, done; const pr = new Promise(r => { done = r; }), g = svg.querySelector('.askg');
+        const show = () => { const [label, vals] = qs[i], four = vals.length > 3; g.innerHTML = label.split('|').map((t, k) => `<text x="${x}" y="${58 + k * 30}" text-anchor="middle" font-size="24">${t}</text>`).join('')
+          + vals.map((v, k) => { const cx = four ? x - 48 + (k % 2) * 96 : x, cy = four ? 190 + Math.floor(k / 2) * 104 : 170 + k * 96; return `<g class="nb" data-n="${v}"><circle cx="${cx}" cy="${cy}" r="40"/><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="${String(v).length > 1 ? 36 : 42}">${v}</text></g>`; }).join(''); };
+        const h = e => { const nb = e.target.closest('.nb'); if (!nb || nb.classList.contains('ok')) return; const q = qs[i]; if (+nb.dataset.n !== q[2]) return nope(nb, q[3] || 'Count again!', q[4] || '다시 세어 봐요!');
+          nb.classList.add('ok'); snd.ding(i + 1); good(e); i++; onTap = null; if (i >= qs.length) setTimeout(done, 500); else setTimeout(() => { if (ok()) { show(); onTap = h; } }, 550); };
+        show(); if (hold) { g.classList.add('wait'); pr.go = () => { g.classList.remove('wait'); onTap = h; return pr; }; } else onTap = h; return pr; };
+      // shapes laid out in a grid of cells: items = [(cx, cy) => svg], each inside a <g class="pk">
+      const cells = (items, cols, w = 720) => { const rows = Math.ceil(items.length / cols), cw = w / cols, ch = Math.min(210, 410 / rows), y0 = (450 - rows * ch) / 2;
+        return items.map((d, k) => { const cx = 20 + cw * (k % cols + .5), cy = y0 + ch * (Math.floor(k / cols) + .5); return `<g class="pk" data-k="${k}"><rect class="hitr" x="${cx - cw / 2 + 6}" y="${cy - ch / 2 + 6}" width="${cw - 12}" height="${ch - 12}" rx="20"/>${d(cx, cy)}</g>`; }).join(''); };
+      // tap every right one: o = { inner, good: [bool], why: [[en, ko] | null], hint: [en, ko], col, then: [en, ko, question], data }
+      const pickAll = (ok, o) => new Promise(res => { const svg = panel(o.inner + '<g class="askg"></g>'), qz = o.then ? quiz(ok, svg, [o.then[2]], 650, true) : null; if (o.col) svg.style.setProperty('--pc', o.col); let left = o.good.filter(Boolean).length;
+        onTap = e => { const g = e.target.closest('.pk'); if (!g || g.classList.contains('on')) return; const k = +g.dataset.k, w = (o.why || [])[k] || o.hint;
+          if (!o.good[k]) return nope(g, w[0], w[1]);
+          g.classList.add('on'); snd.ding(left); good(e); if (--left > 0) return; onTap = null;
+          setTimeout(async () => { if (!ok()) return; if (qz) { gerry(o.then[0], o.then[1], 'point'); await qz.go(); if (!ok()) return; } snd.win(); res(o.data || {}); }, 500); }; });
+      // one thing at a time into the right box: o = { items: [{ d(cx, cy), bin, why }], bins: [{ d(cx, cy), t }], hint }
+      const sortTo = (ok, o) => new Promise(res => { let k = 0, busyS = false; const nb = o.bins.length, bw = 720 / nb, cnt = o.bins.map(() => 0);
+        const svg = panel('<g class="itm"></g>' + o.bins.map((b, j) => { const cx = 20 + bw * (j + .5); return `<g class="pb sb" data-b="${j}"><rect x="${cx - bw / 2 + 7}" y="300" width="${bw - 14}" height="132" rx="28"/>${b.d ? b.d(cx, b.t ? 348 : 366) : ''}${b.t ? `<text x="${cx}" y="${b.d ? 414 : 378}" text-anchor="middle" font-size="${b.fs || 24}">${b.t}</text>` : ''}<text class="bn" x="${cx + bw / 2 - 30}" y="330" text-anchor="middle" font-size="22">0</text></g>`; }).join(''));
+        const put = () => { svg.querySelector('.itm').innerHTML = `<g class="dd">${o.items[k].d(380, 150)}</g>`; }; put();
+        onTap = e => { const pb = e.target.closest('.sb'); if (!pb || busyS) return; const it = o.items[k], j = +pb.dataset.b, w = it.why || o.hint;
+          if (j !== it.bin) return nope(svg.querySelector('.itm'), w[0], w[1]);
+          cnt[j]++; pb.querySelector('.bn').textContent = cnt[j]; pb.classList.add('hit'); snd.ding(k + 1); good(e); busyS = true; svg.querySelector('.itm').classList.add('fly');
+          setTimeout(() => { if (!ok()) return; busyS = false; pb.classList.remove('hit'); svg.querySelector('.itm').classList.remove('fly'); if (++k >= o.items.length) { onTap = null; snd.win(); return res(o.data || {}); } put(); }, 480); }; });
+      // numbered dots joined by tapping 1, 2, 3 ... (the last line closes back to 1 by itself); drawn in <g class="jn">
+      const joinDots = (ok, svg, sets) => new Promise(res => { let s = 0, i = 0; const g = svg.querySelector('.jn');
+        g.innerHTML = sets.map((pts, q) => { const [cx, cy] = cenOf(pts); return `<g class="js" data-s="${q}"><polygon class="jfill" points="${PS(pts)}"/><g class="jl"></g>${pts.map(([x, y], k) => { const L = Math.hypot(x - cx, y - cy) || 1; return `<g class="jd" data-k="${k}"><circle class="jh" cx="${x}" cy="${y}" r="30"/><circle class="jc" cx="${x}" cy="${y}" r="11"/><text x="${x + (x - cx) / L * 32}" y="${y + (y - cy) / L * 32 + 9}" text-anchor="middle" font-size="24">${k + 1}</text></g>`; }).join('')}</g>`; }).join('');
+        const mark = () => { g.querySelectorAll('.jd').forEach(d => d.classList.remove('nx')); const d = g.querySelector(`.js[data-s="${s}"] .jd[data-k="${i}"]`); if (d) d.classList.add('nx'); };
+        const line = (q, a, b) => g.querySelector(`.js[data-s="${q}"] .jl`).insertAdjacentHTML('beforeend', `<line class="grow jln" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" pathLength="1"/>`);
+        mark(); onTap = e => { const d = e.target.closest('.jd'); if (!d) return; if (d.classList.contains('on')) return; if (+d.closest('.js').dataset.s !== s || +d.dataset.k !== i) return nope(d, 'Tap the dots in order: 1, 2, 3!', '점을 차례로 눌러요: 1, 2, 3!');
+          const pts = sets[s], q = s; d.classList.add('on'); if (i > 0) line(q, pts[i - 1], pts[i]); snd.ding(i + 1); good(e, 8); i++;
+          if (i < pts.length) return mark();
+          setTimeout(() => { if (ok()) { line(q, pts[pts.length - 1], pts[0]); snd.whoosh(); } }, 260); s++; i = 0; g.querySelectorAll('.jd').forEach(x => x.classList.remove('nx'));
+          if (s >= sets.length) { onTap = null; setTimeout(res, 950); } else setTimeout(() => { if (ok()) mark(); }, 600); }; });
+      // boxes of dots: tap 3 dots in the lit box to make a triangle; o.test(points, box, earlier) returns [hint, hintKo] when it is not the kind asked for
+      const isoGrid = (x0, y0, cols, rows, st) => { const dots = [], grid = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols - (j % 2); i++) { dots.push([x0 + i * st + (j % 2) * st / 2, y0 + j * st * Math.sqrt(3) / 2]); grid.push([i, j]); } return { dots, grid }; };
+      const sqGrid = (x0, y0, cols, rows, st) => { const dots = [], grid = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { dots.push([x0 + i * st, y0 + j * st]); grid.push([i, j]); } return { dots, grid }; };
+      const d2 = pts => sidesOf(pts).map(([a, b]) => Math.round((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)).sort((a, b) => a - b), same = (a, b) => Math.abs(a - b) <= Math.max(a, b) * .02;
+      const triArea = ([a, b, c]) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+      const triBoxes = (ok, o) => new Promise(res => { const made = [], kept = []; let b = 0, pick = [];
+        const svg = panel(o.boxes.map((B, q) => `<g class="tb" data-q="${q}"><rect class="tbr" x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="22"/><text x="${B.x + B.w / 2}" y="${B.y + B.h + 36}" text-anchor="middle" font-size="24">${B.t}</text><g class="tt"></g>${B.dots.map(([x, y], k) => `<g class="gd" data-k="${k}"><circle class="jh" cx="${x}" cy="${y}" r="${o.hit || 19}"/><circle class="gc" cx="${x}" cy="${y}" r="7"/></g>`).join('')}</g>`).join(''));
+        const cur = () => svg.querySelectorAll('.tb').forEach((g, q) => g.classList.toggle('cur', q === b)); cur();
+        onTap = e => { const d = e.target.closest('.gd'); if (!d) return; const tb = d.closest('.tb'); if (+tb.dataset.q !== b) return; const k = +d.dataset.k; if (pick.includes(k)) return;
+          pick.push(k); d.classList.add('on'); snd.ding(pick.length); good(e, 6); if (pick.length < 3) return;
+          const B = o.boxes[b], pts = pick.map(k => B.dots[k]), why = triArea(pts) < 1 ? ['Three dots in a row make no triangle! Try again.', '한 줄로 선 점 세 개는 삼각형이 안 돼요! 다시 해 봐요.'] : o.test ? o.test(pts, b, kept) : null, mine = pick; pick = [];
+          if (why) { setTimeout(() => mine.forEach(k => { const x = tb.querySelector(`.gd[data-k="${k}"]`); if (x) x.classList.remove('on'); }), 380); return nope(tb.querySelector('.tbr'), why[0], why[1]); }
+          tb.querySelector('.tt').innerHTML = `<polygon class="tri dd" points="${PS(pts)}" style="fill:${B.c || '#ffd84d'}"/>`; tb.classList.add('ok'); made.push(mine.map(k => B.grid[k])); kept.push(pts); snd.win(); b++; cur();
+          if (b >= o.boxes.length) { onTap = null; setTimeout(() => { if (ok()) res({ t: made }); }, 700); } }; });
+      // the shapes the pages draw
+      const tri = (x, y, r = 54, rot = -90) => sh(regP(x, y + (rot === -90 ? r * .15 : -r * .15), r, 3, rot)), circ = (x, y, r = 50) => `<circle class="sh" cx="${x}" cy="${y}" r="${r}"/>`, sqr = (x, y, r = 46) => sh(atP([[-1, -1], [1, -1], [1, 1], [-1, 1]], x, y, r));
+      const rct = (x, y, w = 124, h = 68) => sh(atP([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], x, y)), dia = (x, y, rx = 52, ry = 52) => sh([[x, y - ry], [x + rx, y], [x, y + ry], [x - rx, y]]);
+      const lean = (x, y, a = 78) => { const h = a * Math.sqrt(3) / 2; return sh([[x - a * .75, y + h / 2], [x + a * .25, y + h / 2], [x + a * .75, y - h / 2], [x - a * .25, y - h / 2]]); };
+      const ngon = (n, x, y, r = 54) => sh(n === 4 ? regP(x, y, r * 1.1, 4, -45) : n === 3 ? regP(x, y + r * .15, r, 3) : regP(x, y, r, n, n === 6 ? 0 : n === 8 ? -67.5 : -90));
+      const marked = (pts, mk, x, y, s = 1.7) => { const P = atP(pts, x, y, s); return sh(P) + mk.map(([a, b, n]) => tk(P[a], P[b], n)).join(''); };
+      const thing = n => (x, y) => `<image href="art/obj/${n}.png" x="${x - 105}" y="${y - 105}" width="210" height="210"/>`, ico = d => (x, y) => `<g class="bico">${d(x, y)}</g>`;
+      const T_ISO = [[[0, -40], [26, 32], [-26, 32]], [[0, 1, 2], [2, 0, 2]]], T_EQ = [regP(0, 6, 36, 3), [[0, 1, 1], [1, 2, 1], [2, 0, 1]]], T_SC = [[[-34, 30], [36, 30], [-6, -36]], []], T_ISO2 = [[[-38, -20], [38, -20], [0, 34]], [[1, 2, 2], [2, 0, 2]]],
+        T_ISO3 = [[[0, -44], [20, 36], [-20, 36]], [[0, 1, 2], [2, 0, 2]]], T_SC2 = [[[-30, 32], [36, 32], [-30, -30]], []], T_EQ2 = [regP(0, -6, 30, 3, 90), [[0, 1, 1], [1, 2, 1], [2, 0, 1]]];
+      const H_COUNT = ['Count again!', '다시 세어 봐요!'];
+
+      /* ================= WEEK 2 · THE WORLD OF TRIANGLES ================= */
+      const R1 = [
+        /* 09 Three Little Dots: "Join 3 dots. Make a different triangle in each box." */
+        ok => triBoxes(ok, { boxes: ['big', 'small', 'tall', 'upside down'].map((t, q) => ({ x: 12 + q * 186, y: 100, w: 178, h: 200, t, c: ['#ffd84d', '#ff9fb0', '#8fd0ff', '#a7e3a0'][q], ...sqGrid(12 + q * 186 + 23, 100 + 34, 4, 4, 44) })) }),
+        /* 10 Meet the Triangle: "Colour the triangles. How many?" */
+        ok => pickAll(ok, { col: '#ffd84d', inner: cells([(x, y) => tri(x, y, 56), (x, y) => opn([[x - 48, y + 44], [x, y - 48], [x + 48, y + 44]]), (x, y) => tri(x, y, 56, 90), (x, y) => `<path class="sh" d="M${x - 50} ${y + 44} H${x + 50} Q${x + 10} ${y - 8} ${x} ${y - 54} Q${x - 26} ${y} ${x - 50} ${y + 44}Z"/>`,
+            (x, y) => sh(atP([[-14, -38], [18, 32], [-30, 32]], x, y, 1.45)), (x, y) => circ(x, y, 46), (x, y) => sh(atP([[-42, 22], [42, 22], [26, -20]], x, y, 1.3)), (x, y) => sqr(x, y, 42)], 4, 540),
+          good: [1, 0, 1, 0, 1, 0, 1, 0], hint: ['Count the sides. A triangle has three!', '변을 세어 봐요. 삼각형은 세 개예요!'], why: [null, ['This shape is open. A triangle is closed.', '이 모양은 열려 있어요. 삼각형은 닫혀 있어요.'], null, ['It has a curved side. Triangle sides are straight.', '굽은 변이 있어요. 삼각형의 변은 곧아요.']],
+          then: ['How many triangles did you find?', '삼각형을 몇 개 찾았나요?', ['How many|triangles?', [3, 4, 5], 4, ...H_COUNT]] }),
+        /* 11 Same or Different?: "Measure each side (cm). Write it next to the side." */
+        async ok => { const c = CMP, T = [atP([[0, 0], [3 * c, 0], [1.5 * c, -1.5 * c * Math.sqrt(3)]], 16, 300), atP([[0, 0], [2 * c, 0], [c, -Math.sqrt(8) * c]], 204, 300), atP([[0, 0], [4 * c, 0], [0, -3 * c]], 352, 300)], LEN = [[3, 3, 3], [2, 3, 3], [4, 5, 3]], COL = ['#ffe680', '#ffd9a8', '#c9e8d2'];
+          const svg = panel(T.map((t, q) => `<polygon class="shf" points="${PS(t)}" style="fill:${COL[q]}"/>`).join('') + '<g class="mk"></g><g class="rl"></g><g class="askg"></g>');
+          for (let q = 0; q < 3; q++) for (let e = 0; e < 3; e++) { const [a, b] = sidesOf(T[q])[e], r = ruler(a, b, cenOf(T[q]));
+            svg.querySelector('.rl').innerHTML = `<line class="side" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>${r.svg}`;
+            await quiz(ok, svg, [['How long is|the red side?', [2, 3, 4, 5], LEN[q][e], 'Read the ruler again!', '자를 다시 읽어 봐요!']]); if (!ok()) return;
+            svg.querySelector('.mk').insertAdjacentHTML('beforeend', `<text class="dd" x="${r.at[0]}" y="${r.at[1]}" text-anchor="middle" font-size="28" style="fill:#2f6fdb">${LEN[q][e]}</text>`); }
+          svg.querySelector('.rl').innerHTML = ''; svg.querySelector('.askg').innerHTML = ''; snd.win(); await wait(500); return {}; },
+        /* 12 Equilateral Triangle: "Draw 2 equilateral triangles on the dots: small and big." */
+        ok => triBoxes(ok, { hit: 21, boxes: ['small', 'big'].map((t, q) => ({ x: 12 + q * 374, y: 76, w: 362, h: 250, t, ...isoGrid(12 + q * 374 + 43, 76 + 45, 7, 5, 46) })),
+          test: (pts, b) => { const [a, , c] = d2(pts), side = Math.sqrt(c) / 46; if (!same(a, c)) return ['The three sides are not the same. Try again!', '세 변의 길이가 같지 않아요. 다시 해 봐요!'];
+            return b === 0 && side > 2.1 ? ['Make a small one first!', '먼저 작은 것을 만들어요!'] : b === 1 && side < 2.9 ? ['Make this one bigger!', '이번에는 더 크게 만들어요!'] : null; } }),
+        /* 13 Isosceles Triangle: "Tick the triangles with only 2 same marks." */
+        ok => pickAll(ok, { col: '#ffd9a8', inner: cells([T_ISO, T_EQ, T_SC, T_ISO2, T_ISO3, T_SC2].map(([p, m]) => (x, y) => marked(p, m, x, y, 1.9)), 3),
+          good: [1, 0, 0, 1, 1, 0], hint: ['No same marks here. Find two same marks!', '같은 표시가 없어요. 같은 표시 두 개를 찾아요!'], why: [null, ['This one has three same marks. Find only two!', '이건 같은 표시가 세 개예요. 두 개만 있는 걸 찾아요!']] }),
+        /* 14 Scalene Triangle: "Write 1, 2 or 3: 1 equilateral, 2 isosceles, 3 scalene" */
+        ok => sortTo(ok, { items: [[T_SC, 2], [T_EQ, 0], [T_ISO, 1], [T_ISO2, 1], [T_SC2, 2], [T_EQ2, 0]].map(([[p, m], bin]) => ({ bin, d: (x, y) => marked(p, m, x, y, 2.6) })),
+          bins: [{ t: 'equilateral', d: ico((x, y) => marked(T_EQ[0], T_EQ[1], x, y, .8)) }, { t: 'isosceles', d: ico((x, y) => marked(T_ISO[0], T_ISO[1], x, y, .72)) }, { t: 'scalene', d: ico((x, y) => marked(T_SC[0], [], x, y, .8)) }],
+          hint: ['Count the same marks: three, two or none?', '같은 표시를 세어 봐요: 세 개, 두 개, 아니면 없나요?'] }),
+        /* 15 Triangles in Our Life: "Count the triangles in the bridge." */
+        ok => { const B = i => [36 + i * 122, 340], T = i => [97 + i * 122, 150], tris = [0, 1, 2, 3].map(i => [B(i), B(i + 1), T(i)]).concat([0, 1, 2].map(i => [T(i), T(i + 1), B(i + 1)]));
+          return pickAll(ok, { col: '#ffb347', inner: tris.map((t, k) => `<g class="pk" data-k="${k}">${sh(t, 'sh brg')}</g>`).join('') + [0, 1, 2, 3, 4].map(i => `<circle class="bolt" cx="${B(i)[0]}" cy="${B(i)[1]}" r="9"/>`).join('') + [0, 1, 2, 3].map(i => `<circle class="bolt" cx="${T(i)[0]}" cy="${T(i)[1]}" r="9"/>`).join(''),
+            good: tris.map(() => 1), hint: H_COUNT, then: ['How many triangles are in the bridge?', '다리에 삼각형이 몇 개 있나요?', ['How many|triangles?', [6, 7, 8], 7, ...H_COUNT]] }); },
+        /* 16 Different Sides, Different Beauty: "My Triangle Museum: draw one of each on the dots." */
+        ok => triBoxes(ok, { hit: 21, boxes: ['equilateral', 'isosceles', 'scalene'].map((t, q) => ({ x: 12 + q * 249, y: 100, w: 238, h: 200, t, c: ['#ffd84d', '#ffd9a8', '#c9e8d2'][q], ...isoGrid(12 + q * 249 + 27, 100 + 40, 5, 4, 46) })),
+          test: (pts, b) => { const [a, m, c] = d2(pts), eq = same(a, c), iso = !eq && (same(a, m) || same(m, c));
+            return b === 0 && !eq ? ['Make all three sides the same!', '세 변을 모두 같게 만들어요!'] : b === 1 && !iso ? ['Make only two sides the same!', '두 변만 같게 만들어요!'] : b === 2 && (eq || iso) ? ['Make all three sides different!', '세 변을 모두 다르게 만들어요!'] : null; } })];
+
+      /* ================= WEEK 3 · THE WORLD OF QUADRILATERALS ================= */
+      const R2 = [
+        /* 17 Four Little Dots: "Join 1 → 2 → 3 → 4 → 1. Tick the quadrilateral." */
+        async ok => { const svg = panel('<g class="jn"></g>'); await joinDots(ok, svg, [atP([[0, 0], [90, -10], [100, 70], [-6, 80]], 90, 136, 2.5), atP([[0, 0], [96, 80], [96, 0], [0, 80]], 440, 126, 2.5)]); if (!ok()) return;
+          gerry('Which one is a quadrilateral? Tap it!', '어느 것이 사각형일까요? 눌러 봐요!', 'point'); svg.classList.add('choose');
+          await new Promise(res => { onTap = e => { const js = e.target.closest('.js'); if (!js) return; if (js.dataset.s !== '0') return nope(js, 'Its lines cross. That is not a quadrilateral.', '선이 서로 엇갈려요. 사각형이 아니에요.'); js.classList.add('ok'); onTap = null; snd.win(); good(e, 20); setTimeout(res, 600); }; }); return {}; },
+        /* 18 Meet the Quadrilateral: "Tick the quadrilaterals. How many?" */
+        ok => pickAll(ok, { col: '#8fd0ff', inner: cells([(x, y) => sh(atP([[-40, -26], [30, -36], [40, 30], [-30, 34]], x, y, 1.5)), (x, y) => tri(x, y, 58), (x, y) => sh(atP([[-24, -30], [24, -30], [42, 30], [-42, 30]], x, y, 1.5)), (x, y) => ngon(5, x, y, 56),
+            (x, y) => sh(atP([[0, -42], [28, -6], [0, 42], [-28, -6]], x, y, 1.45)), (x, y) => opn(atP([[-40, 30], [-40, -30], [40, -30], [40, 30]], x, y, 1.4))], 3, 540),
+          good: [1, 0, 1, 0, 1, 0], hint: ['Count the sides. A quadrilateral has four!', '변을 세어 봐요. 사각형은 네 개예요!'], why: [null, null, null, null, null, ['This shape is open. A quadrilateral is closed.', '이 모양은 열려 있어요. 사각형은 닫혀 있어요.']],
+          then: ['How many quadrilaterals did you find?', '사각형을 몇 개 찾았나요?', ['How many|quadrilaterals?', [2, 3, 4], 3, ...H_COUNT]] }),
+        /* 19 Square: "Measure the sides (cm). Then tick the squares." */
+        async ok => { const Q = atP([[0, 0], [3 * CMP, 0], [3 * CMP, 3 * CMP], [0, 3 * CMP]], 206, 168), svg = panel(`<polygon class="shf" points="${PS(Q)}" style="fill:#bcd9ff"/><g class="mk"></g><g class="rl"></g><g class="askg"></g>`);
+          for (const e of [0, 1]) { const [a, b] = sidesOf(Q)[e], r = ruler(a, b, cenOf(Q)); svg.querySelector('.rl').innerHTML = `<line class="side" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>${r.svg}`;
+            await quiz(ok, svg, [['How long is|the red side?', [2, 3, 4, 5], 3, 'Read the ruler again!', '자를 다시 읽어 봐요!']]); if (!ok()) return; svg.querySelector('.mk').insertAdjacentHTML('beforeend', `<text class="dd" x="${r.at[0]}" y="${r.at[1]}" text-anchor="middle" font-size="28" style="fill:#2f6fdb">3</text>`); }
+          await gerry('All four sides are the same! Now find the squares.', '네 변이 모두 같아요! 이제 정사각형을 찾아요.', 'point'); if (!ok()) return;
+          return pickAll(ok, { col: '#8fb8ff', inner: cells([(x, y) => sqr(x, y, 56), (x, y) => lean(x, y, 96), (x, y) => dia(x, y, 70, 70), (x, y) => rct(x, y, 150, 80)], 4), good: [1, 0, 1, 0],
+            hint: ['Its sides are not all the same.', '변의 길이가 모두 같지는 않아요.'], why: [null, ['It leans. Its angles are not right angles.', '기울어져 있어요. 직각이 아니에요.']] }); },
+        /* 20 Rectangle: "Count the spaces. Then draw a 4 by 2 rectangle." */
+        async ok => { const st = 62, g1 = sqGrid(70, 110, 6, 4, st), svg = panel(`<rect class="shf" x="70" y="110" width="${5 * st}" height="${3 * st}" style="fill:#dff3e6;stroke:#4da863"/>${g1.dots.map(([x, y]) => `<circle class="gc" cx="${x}" cy="${y}" r="7"/>`).join('')}<g class="askg"></g>`);
+          await quiz(ok, svg, [['The long side:|how many spaces?', [4, 5, 6], 5, ...H_COUNT], ['The short side:|how many spaces?', [2, 3, 4], 3, ...H_COUNT]]); if (!ok()) return;
+          gerry('Now make a 4 by 2 rectangle. Start at the green dot and tap the far vertex!', '이제 4 × 2 직사각형을 만들어요. 초록 점에서 시작해 반대쪽 꼭짓점을 눌러요!', 'point');
+          const s2 = 66, x0 = 116, y0 = 90, g2 = sqGrid(x0, y0, 9, 5, s2), sv = panel(`<g class="tt"></g>${g2.dots.map(([x, y], k) => `<g class="gd${k ? '' : ' start'}" data-k="${k}"><circle class="jh" cx="${x}" cy="${y}" r="26"/><circle class="gc" cx="${x}" cy="${y}" r="${k ? 7 : 12}"/></g>`).join('')}`);
+          await new Promise(res => { onTap = e => { const d = e.target.closest('.gd'); if (!d) return; const [i, j] = g2.grid[+d.dataset.k]; if (!i || !j) return nope(d, 'Tap the far vertex: 4 across and 2 down!', '반대쪽 꼭짓점을 눌러요: 옆으로 4칸, 아래로 2칸!');
+            const right = (i === 4 && j === 2) || (i === 2 && j === 4); sv.querySelector('.tt').innerHTML = `<rect class="${right ? 'tri dd' : 'tri bad'}" x="${x0}" y="${y0}" width="${i * s2}" height="${j * s2}" style="fill:${right ? '#bfe8c9' : '#ffd0d0'}"/>`;
+            if (!right) return nope(null, 'Count the spaces: 4 across and 2 down!', '칸을 세어 봐요: 옆으로 4칸, 아래로 2칸!'); onTap = null; snd.win(); good(e, 20); setTimeout(res, 700); }; }); return {}; },
+        /* 21 Rhombus: "Colour squares blue and rhombuses green. Count." */
+        ok => sortTo(ok, { items: [[(x, y) => sqr(x, y, 70), 0], [(x, y) => lean(x, y, 130), 1], [(x, y) => dia(x, y, 86, 86), 0, ['Turn your head! It has four right angles. It is a square.', '고개를 돌려 봐요! 직각이 네 개예요. 정사각형이에요.']], [(x, y) => rct(x, y, 210, 110), 2, ['Its sides are not all the same.', '변의 길이가 모두 같지는 않아요.']], [(x, y) => dia(x, y, 62, 108), 1], [(x, y) => sqr(x, y, 48), 0]].map(([d, bin, why]) => ({ d, bin, why })),
+          bins: [{ t: 'square', d: ico((x, y) => sqr(x, y, 20)) }, { t: 'rhombus', d: ico((x, y) => dia(x, y, 18, 28)) }, { t: 'not these', fs: 26 }], hint: ['Look at the sides and the angles!', '변과 각을 잘 봐요!'] }),
+        /* 22 Parallelogram and Trapezoid: "Colour parallel pairs. How many pairs?" */
+        ok => new Promise(res => { const S = [atP([[-60, 26], [30, 26], [60, -26], [-30, -26]], 135, 190, 1.9), atP([[-62, 30], [62, 30], [30, -28], [-30, -28]], 385, 190, 1.7), atP([[-56, 30], [56, 30], [56, -30], [-56, -30]], 630, 190, 1.75)], PART = [{ 0: 2, 2: 0, 1: 3, 3: 1 }, { 0: 2, 2: 0 }, { 0: 2, 2: 0, 1: 3, 3: 1 }], PC = ['#e23939', '#2f6fdb'], n = [0, 0, 0]; let tot = 0;
+          const svg = panel(S.map((p, q) => `<polygon class="shf" points="${PS(p)}" style="fill:#fff"/>${sidesOf(p).map(([a, b], e) => `<g class="sd" data-q="${q}" data-e="${e}"><line class="sdh" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line class="sdl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/></g>`).join('')}<text x="${cenOf(p)[0] - 22}" y="330" text-anchor="middle" font-size="26">pairs:</text><g class="cnt3" data-q="${q}"><circle cx="${cenOf(p)[0] + 52}" cy="321" r="26"/><text x="${cenOf(p)[0] + 52}" y="331" text-anchor="middle" font-size="30">0</text></g>`).join(''));
+          onTap = e => { const sd = e.target.closest('.sd'); if (!sd || sd.classList.contains('on')) return; const q = +sd.dataset.q, ed = +sd.dataset.e, pr = PART[q][ed];
+            if (pr == null) return nope(sd, 'This side has no parallel partner.', '이 변은 평행한 짝이 없어요.');
+            [ed, pr].forEach(x => { const g = svg.querySelector(`.sd[data-q="${q}"][data-e="${x}"]`); g.classList.add('on'); g.querySelector('.sdl').style.stroke = PC[n[q]]; }); n[q]++; tot++; svg.querySelector(`.cnt3[data-q="${q}"] text`).textContent = n[q]; snd.ding(tot); good(e);
+            if (tot === 5) { onTap = null; setTimeout(() => { if (ok()) { snd.win(); res({}); } }, 700); } }; }),
+        /* 23 Quadrilaterals Around Us: "Draw a line from each thing to its shape." */
+        ok => sortTo(ok, { items: [['window', 0], ['book', 1], ['kite', 2], ['napkin', 0], ['door', 1], ['board', 1]].map(([n, bin]) => ({ bin, d: thing(n) })),
+          bins: [{ t: 'square', d: ico((x, y) => sqr(x, y, 20)) }, { t: 'rectangle', d: ico((x, y) => rct(x, y, 62, 34)) }, { t: 'rhombus', d: ico((x, y) => dia(x, y, 18, 28)) }], hint: ['Look at its sides. Are they all the same?', '변을 봐요. 모두 같은가요?'] }),
+        /* 24 Four Sides, Many Ways: "My Quadrilateral City: draw buildings on the dots." */
+        ok => new Promise(res => { const built = [], NM = ['square', 'rectangle', 'rhombus', 'trapezoid'];
+          const svg = panel(`<line class="gnd" x1="20" y1="282" x2="740" y2="282"/><g class="city"></g>${NM.map((t, k) => { const cx = 20 + 180 * (k + .5); return `<g class="pb sb" data-b="${k}"><rect x="${cx - 83}" y="312" width="166" height="120" rx="28"/><polygon points="${PS(CITYP(k, cx, k === 1 ? 392 : 384, k === 1 ? .62 : .8))}" style="fill:${CCOL[k]}"/><text x="${cx}" y="418" text-anchor="middle" font-size="22">${t}</text></g>`; }).join('')}`);
+          onTap = e => { const pb = e.target.closest('.sb'); if (!pb || built.length >= 6) return; const k = +pb.dataset.b, x = 80 + built.length * 120; built.push(k);
+            svg.querySelector('.city').insertAdjacentHTML('beforeend', `<polygon class="bld dd" points="${PS(CITYP(k, x, 282, 1.6))}" style="fill:${CCOL[k]}"/>`); pb.classList.add('hit'); setTimeout(() => pb.classList.remove('hit'), 300); snd.ding(built.length); good(e, 14);
+            if (built.length === 6) { onTap = null; setTimeout(() => { if (ok()) { snd.win(); res({ b: built }); } }, 700); } }; })];
+
+      /* ================= WEEK 4 · THE WORLD OF POLYGONS ================= */
+      const POLYN = { 3: 'triangle', 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon' };
+      const R3 = [
+        /* 25 What Is a Polygon?: "Tick the polygons. How many?" */
+        ok => pickAll(ok, { col: '#b99cff', inner: cells([(x, y) => tri(x, y, 58), (x, y) => opn([[x - 52, y + 38], [x - 22, y - 44], [x + 14, y + 38], [x + 52, y - 38]]), (x, y) => circ(x, y, 50), (x, y) => ngon(5, x, y, 56),
+            (x, y) => `<path class="sh" d="M${x - 54} ${y + 42} H${x + 54} V${y} A54 46 0 0 0 ${x - 54} ${y}Z"/>`, (x, y) => ngon(6, x, y, 56)], 3, 540),
+          good: [1, 0, 0, 1, 0, 1], hint: ['It has a curved side. Polygon sides are straight.', '굽은 변이 있어요. 다각형의 변은 곧아요.'], why: [null, ['It is open. A polygon is closed.', '열려 있어요. 다각형은 닫혀 있어요.']],
+          then: ['How many polygons did you find?', '다각형을 몇 개 찾았나요?', ['How many|polygons?', [2, 3, 4], 3, ...H_COUNT]] }),
+        /* 26 Pentagon: "Join the dots in order. Then count." */
+        async ok => { const svg = panel('<g class="jn"></g><g class="askg"></g>'), qz = quiz(ok, svg, [['How many|sides?', [4, 5, 6], 5, ...H_COUNT], ['How many|vertices?', [4, 5, 6], 5, ...H_COUNT]], 660, true); await joinDots(ok, svg, [regP(132, 238, 98, 5), atP([[-46, 46], [46, 46], [46, -6], [0, -50], [-46, -6]], 432, 244, 2)]); if (!ok()) return;
+          gerry('Two pentagons! Count the sides and the vertices.', '오각형 두 개! 변과 꼭짓점을 세어 봐요.', 'point');
+          await qz.go(); return {}; },
+        /* 27 Hexagon: "Count the hexagons." */
+        ok => { const r = 62, dx = r * 1.5, dy = r * Math.sqrt(3) / 2, cellsH = [[0, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+          return pickAll(ok, { col: '#ffb000', inner: cellsH.map(([i, j], k) => `<g class="pk" data-k="${k}">${sh(regP(270 + i * dx, 225 + j * dy, r, 6, 0), 'sh hny')}</g>`).join(''), good: cellsH.map(() => 1), hint: H_COUNT,
+            then: ['How many hexagons are in the honeycomb?', '벌집에 육각형이 몇 개 있나요?', ['How many|hexagons?', [6, 7, 8], 7, ...H_COUNT]] }); },
+        /* 28 Heptagon: "Join the dots in order. Count. Then find the heptagon." */
+        async ok => { const svg = panel('<g class="jn"></g><g class="askg"></g>'), qz = quiz(ok, svg, [['How many|sides?', [6, 7, 8], 7, ...H_COUNT], ['How many|vertices?', [6, 7, 8], 7, ...H_COUNT]], 650, true); await joinDots(ok, svg, [regP(270, 232, 150, 7)]); if (!ok()) return;
+          gerry('A heptagon! Count its sides and vertices.', '칠각형이에요! 변과 꼭짓점을 세어 봐요.', 'point');
+          await qz.go(); if (!ok()) return;
+          await gerry('Now find the heptagon!', '이제 칠각형을 찾아요!', 'point'); if (!ok()) return;
+          return pickAll(ok, { col: '#ff9fb0', inner: cells([(x, y) => ngon(6, x, y, 92), (x, y) => ngon(7, x, y, 92), (x, y) => ngon(8, x, y, 92)], 3), good: [0, 1, 0], hint: ['Count its sides. Find seven!', '변을 세어 봐요. 일곱 개를 찾아요!'] }); },
+        /* 29 Octagon: "Join the 8 dots. Colour your stop sign red." */
+        async ok => { const O = regP(270, 228, 150, 8, -67.5), svg = panel('<g class="jn"></g><g class="askg"></g>'), qz = quiz(ok, svg, [['How many|sides?', [7, 8, 9], 8, ...H_COUNT], ['How many|vertices?', [7, 8, 9], 8, ...H_COUNT]], 650, true); await joinDots(ok, svg, [O]); if (!ok()) return;
+          gerry('Tap your sign to color it red!', '표지판을 눌러서 빨갛게 칠해요!', 'point'); svg.classList.add('choose');
+          await new Promise(res => { onTap = e => { const js = e.target.closest('.js'); if (!js) return; js.classList.add('stop'); js.insertAdjacentHTML('beforeend', `<text class="stopt dd" x="270" y="254" text-anchor="middle" font-size="76">STOP</text>`); onTap = null; snd.win(); good(e, 24); setTimeout(res, 700); }; }); if (!ok()) return;
+          svg.classList.remove('choose'); await qz.go(); return {}; },
+        /* 30 Count the Sides and Vertices: "Fill in the table." */
+        async ok => { const NS = [3, 4, 5, 6, 7, 8], PC6 = ['#ffcc00', '#2f6fdb', '#8b5cf6', '#f6993f', '#e3342f', '#4da863'];
+          const svg = panel(`<g class="big"></g>${NS.map((n, i) => `<g class="tcell" data-i="${i}"><rect x="${22 + i * 86}" y="352" width="78" height="84" rx="16"/><g class="bico" style="--bf:${PC6[i]}">${ngon(n, 61 + i * 86, 378, 19)}</g><text x="${61 + i * 86}" y="428" text-anchor="middle" font-size="22"></text></g>`).join('')}<g class="askg"></g>`);
+          for (let i = 0; i < 6; i++) { const n = NS[i]; svg.querySelector('.big').innerHTML = `<g class="dd bigs" style="--bf:${PC6[i]}">${ngon(n, 270, 172, 122)}</g><text x="270" y="338" text-anchor="middle" font-size="28">${POLYN[n]}</text>`;
+            await quiz(ok, svg, [['How many|sides?', [n - 1, n, n + 1], n, ...H_COUNT], ['How many|vertices?', [n - 1, n, n + 1], n, ...H_COUNT]]); if (!ok()) return;
+            const tc = svg.querySelector(`.tcell[data-i="${i}"]`); tc.classList.add('ok'); tc.querySelector('text').textContent = `${n} · ${n}`; }
+          svg.querySelector('.big').innerHTML = `<text x="270" y="150" text-anchor="middle" font-size="34">A polygon has</text><text x="270" y="200" text-anchor="middle" font-size="46" style="fill:#e23939">10 vertices.</text>`;
+          await gerry('The sides and the vertices are the same number! Now try ten.', '변과 꼭짓점의 개수가 같아요! 이제 열 개로 해 봐요.', 'cheer'); if (!ok()) return;
+          await quiz(ok, svg, [['How many|sides?', [5, 10, 20], 10, 'Sides and vertices match!', '변과 꼭짓점은 짝이 맞아요!']]); return {}; },
+        /* 31 Polygons in Our World: "Draw a line from each thing to its polygon." */
+        ok => sortTo(ok, { items: [['pizza', 0], ['window', 1], ['house', 3], ['honeycomb', 4], ['stop', 5], ['door', 2]].map(([n, bin]) => ({ bin, d: thing(n) })),
+          bins: [(x, y) => ngon(3, x, y, 30), (x, y) => sqr(x, y, 26), (x, y) => rct(x, y, 70, 40), (x, y) => ngon(5, x, y, 30), (x, y) => ngon(6, x, y, 30), (x, y) => ngon(8, x, y, 30)].map(d => ({ d: ico(d) })), hint: ['Count its sides and look again!', '변을 세고 다시 봐요!'] }),
+        /* 32 A World Made of Differences: "My Shape Museum: draw in each gallery." */
+        ok => new Promise(res => { const GN = ['Circle', 'Triangle', 'Quadrilateral', 'Polygon'], FC = ['#e3342f', '#e3b23c', '#2f6fdb', '#8b5cf6'], picked = [];
+          const svg = panel(GN.map((t, q) => `<g class="mfr" data-q="${q}"><rect x="${20 + q * 182}" y="26" width="174" height="186" rx="10" style="stroke:${FC[q]}"/><g class="mart"></g><text x="${107 + q * 182}" y="244" text-anchor="middle" font-size="19">${t}</text><text x="${107 + q * 182}" y="266" text-anchor="middle" font-size="19">Gallery</text></g>`).join('')
+            + MCOL.map((col, k) => { const cx = 20 + 90 * (k + .5); return `<g class="pb sb" data-b="${k}"><rect x="${cx - 41}" y="300" width="82" height="130" rx="22"/>${MSH(k, cx, 365, 26, v => v, `style="fill:${col}"`)}</g>`; }).join(''));
+          const cur = () => svg.querySelectorAll('.mfr').forEach((g, q) => g.classList.toggle('cur', q === picked.length)); cur();
+          onTap = e => { const pb = e.target.closest('.sb'); if (!pb || picked.length >= 4) return; const k = +pb.dataset.b, q = picked.length;
+            if (MFAM[k] !== q) return nope(pb, 'That shape does not go in this gallery. Look at its name!', '그 도형은 이 갤러리에 안 맞아요. 이름을 봐요!');
+            svg.querySelector(`.mfr[data-q="${q}"] .mart`).innerHTML = `<g class="dd">${MSH(k, 107 + q * 182, 119, 58, v => v, `style="fill:${MCOL[k]}"`)}</g>`; svg.querySelector(`.mfr[data-q="${q}"]`).classList.add('ok'); picked.push(k); snd.ding(picked.length); good(e, 16); cur();
+            if (picked.length === 4) { onTap = null; setTimeout(() => { if (ok()) { snd.win(); res({ g: picked }); } }, 700); } }; })];
+
+      const R = [R0, R1, R2, R3][wi];
+      // what Gerry says when a page of weeks 2-4 opens, and when its activity is done
+      const INTROS = [null,
+        [['Tap three dots to make a triangle!', '점 세 개를 눌러 삼각형을 만들어요!'], ['Tap all the triangles!', '삼각형을 모두 눌러요!'], ['Look at the ruler. How long is the red side?', '자를 봐요. 빨간 변은 얼마나 길까요?'], ['Tap three dots. Make all three sides the same!', '점 세 개를 눌러요. 세 변을 모두 같게 만들어요!'],
+          ['Find the triangles with only two same marks!', '같은 표시가 두 개만 있는 삼각형을 찾아요!'], ['Which kind of triangle is it? Tap its box!', '어떤 삼각형일까요? 맞는 상자를 눌러요!'], ['Tap every triangle in the bridge!', '다리의 삼각형을 모두 눌러요!'], ['Make your triangle museum! Tap three dots.', '삼각형 박물관을 만들어요! 점 세 개를 눌러요.']],
+        [['Tap the dots in order: 1, 2, 3!', '점을 차례로 눌러요: 1, 2, 3!'], ['Tap all the quadrilaterals!', '사각형을 모두 눌러요!'], ['Look at the ruler. How long is the red side?', '자를 봐요. 빨간 변은 얼마나 길까요?'], ['Look at the green rectangle. Count the spaces!', '초록 직사각형을 봐요. 칸을 세어 봐요!'],
+          ['Square or rhombus? Tap its box!', '정사각형일까요, 마름모일까요? 맞는 상자를 눌러요!'], ['Tap a side. Find its parallel partner!', '변을 눌러요. 평행한 짝을 찾아요!'], ['What shape is it? Tap its box!', '어떤 모양일까요? 맞는 상자를 눌러요!'], ['Build your city! Tap a shape.', '도시를 만들어요! 도형을 눌러요.']],
+        [['Tap all the polygons!', '다각형을 모두 눌러요!'], ['Tap the dots in order: 1, 2, 3!', '점을 차례로 눌러요: 1, 2, 3!'], ['Tap every hexagon in the honeycomb!', '벌집의 육각형을 모두 눌러요!'], ['Tap the dots in order: 1, 2, 3!', '점을 차례로 눌러요: 1, 2, 3!'],
+          ['Tap the dots in order: 1, 2, 3!', '점을 차례로 눌러요: 1, 2, 3!'], ['Count the sides. Then count the vertices!', '변을 세어요. 그다음 꼭짓점을 세어요!'], ['Which polygon is it? Tap its box!', '어떤 다각형일까요? 맞는 상자를 눌러요!'], ['Make your shape museum! Tap a shape for each gallery.', '도형 박물관을 만들어요! 갤러리마다 도형을 눌러요.']]];
+      const DONES = [null,
+        [['Four triangles from little dots!', '작은 점으로 삼각형 네 개를 만들었어요!'], ['Four triangles! Well done!', '삼각형 네 개! 잘했어요!'], ['You measured every side!', '모든 변을 쟀어요!'], ['Two equilateral triangles! All sides equal.', '정삼각형 두 개! 변이 모두 같아요.'],
+          ['You found all the isosceles triangles!', '이등변삼각형을 모두 찾았어요!'], ['You sorted them all!', '모두 나눴어요!'], ['Seven triangles make the bridge strong!', '삼각형 일곱 개가 다리를 튼튼하게 해요!'], ['What a lovely museum!', '정말 멋진 박물관이에요!']],
+        [['Yes! Four dots, four lines, no crossing.', '맞아요! 점 네 개, 선 네 개, 엇갈리지 않아요.'], ['Three quadrilaterals! Well done!', '사각형 세 개! 잘했어요!'], ['A turned square is still a square!', '돌려도 정사각형은 정사각형이에요!'], ['A 4 by 2 rectangle! Great!', '4 × 2 직사각형! 잘했어요!'],
+          ['Three squares and two rhombuses!', '정사각형 세 개, 마름모 두 개!'], ['Five parallel pairs! Well found!', '평행한 짝 다섯 쌍! 잘 찾았어요!'], ['Quadrilaterals are all around us!', '사각형은 어디에나 있어요!'], ['What a great city!', '정말 멋진 도시예요!']],
+        [['Three polygons! Closed, with straight sides.', '다각형 세 개! 닫혀 있고 변이 곧아요.'], ['Five sides and five vertices!', '변 다섯 개, 꼭짓점 다섯 개!'], ['Seven hexagons with no gaps!', '빈틈없는 육각형 일곱 개!'], ['You found the heptagon!', '칠각형을 찾았어요!'],
+          ['Eight sides and eight vertices!', '변 여덟 개, 꼭짓점 여덟 개!'], ['Ten vertices, ten sides. You found the rule!', '꼭짓점 열 개, 변 열 개. 규칙을 찾았어요!'], ['Polygons are everywhere!', '다각형은 어디에나 있어요!'], ['What a wonderful museum!', '정말 멋진 박물관이에요!']]];
+      const INTRO = wi ? INTROS[wi] : INTRO0, DONE = wi ? DONES[wi] : DONE0;
       const startPage = () => { const D = PD(); for (let i = 0; i < WK.length; i++) if (!D[i]) return i; return 0; };   // the first page not done yet; all done = play the week again from page 1
-      const runPage = async i => { if (!alive) return; const my = ++run, ok = () => alive && my === run; mode = 'page'; quiet(); pgi = i; onTap = null; track(`w1p${i + 1}`, 1); A.innerHTML = ''; head(WK[i].t, WK[i].act, 'Week 1', '1주로'); c.querySelector('.wsn').textContent = `Week 1 · ${String(i + 1).padStart(2, '0')}`;
+      const runPage = async i => { if (!alive) return; const my = ++run, ok = () => alive && my === run; mode = 'page'; quiet(); pgi = i; onTap = null; track(`w${WN}p${i + 1}`, WN); A.innerHTML = ''; head(WK[i].t, WK[i].act, 'Week ' + WN, WN + '주로'); c.querySelector('.wsn').textContent = `Week ${WN} · ${String(i + 1).padStart(2, '0')}`;
         c.querySelectorAll('.pgs i').forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('ok', !!PD()[k] && k !== i); });
-        const P = WK[i], task = R[i](ok); gerry(INTRO[i][0], INTRO[i][1], 'point'); if (i === 3) { await wait(1600); if (ok()) gerry('Here comes the triangle! Tap its vertices!', '꼭짓점을 눌러요!', 'point'); }
+        const P = WK[i], task = R[i](ok); gerry(INTRO[i][0], INTRO[i][1], 'point'); if (wi === 0 && i === 3) { await wait(1600); if (ok()) gerry('Here comes the triangle! Tap its vertices!', '꼭짓점을 눌러요!', 'point'); }
         const data = await task; if (!ok()) return; burst(cx0(), 380, 60, 14); if (DONE[i]) { await gerry(DONE[i][0], DONE[i][1], 'cheer'); if (!ok()) return; }
-        if (!talked) { talked = true; track('talk', 1); }
-        for (let k = 0; k < P.says.length; k++) { const [en, ko, fr, frKo, al] = P.says[k]; head(P.t, 'Discussion: say the sentence.', 'Week 1', '1주로'); await turn(`1-0-${i}-${'ab'[k]}`, !!al, en, ko, fr, frKo); if (!ok()) return; }
+        if (!talked) { talked = true; track('talk', WN); }
+        for (let k = 0; k < P.says.length; k++) { const [en, ko, fr, frKo, al] = P.says[k]; head(P.t, 'Discussion: say the sentence.', 'Week ' + WN, WN + '주로'); await turn(`${KEY}-${i}-${'ab'[k]}`, !!al, en, ko, fr, frKo); if (!ok()) return; }
         PD()[i] = data || {}; save();
         if (i + 1 < WK.length && !WK.slice(i + 1).every((_, k) => PD()[i + 1 + k])) { A.innerHTML = ''; snd.whoosh(); await wait(400); if (ok()) runPage(i + 1); return; }   // straight on to the next page
         hub(allDone()); };
@@ -457,14 +750,14 @@
       c.onclick = e => {
         if (e.target.closest('.wkback')) { snd.pop(); const v = A.querySelector('video'); if (v) v.pause(); return mode === 'hub' ? out(allDone()) : hub(); }
         if (e.target.closest('.hvideo')) { snd.pop(); return video(); }
-        if (e.target.closest('.hstart')) { snd.pop(); if (!talked) track('game', 1); return runPage(startPage()); }
+        if (e.target.closest('.hstart')) { snd.pop(); if (!talked) track('game', WN); return runPage(startPage()); }
         const hbk = e.target.closest('.hbook'); if (hbk) { if (!allDone()) { hbk.classList.remove('shake'); void hbk.offsetWidth; hbk.classList.add('shake'); snd.nope(); return gerry('Finish the pages first. Then your book opens!', '먼저 쪽을 다 해요. 그러면 책이 열려요!', 'think'); }
-          out(true); return setTimeout(() => discussionBook(1, null, 0), 60); }   // week 1 starts on page 0 of the month's book
+          out(true); return setTimeout(() => discussionBook(1, null, wi * 8), 60); }   // the book opens on this week's first page
         const pd = e.target.closest('.pgs i'); if (pd && mode === 'hub' && pd.classList.contains('can')) { snd.pop(); return runPage(+pd.dataset.i); }
-        if (e.target.closest('.ws')) { const im = document.createElement('div'); im.className = 'wsview'; im.innerHTML = `<img src="art/ws/1/${String((pgi < 0 ? startPage() : pgi) + 1).padStart(2, '0')}.webp" alt="">`; im.onclick = ev => { ev.stopPropagation(); im.remove(); }; c.appendChild(im); return; }
+        if (e.target.closest('.ws')) { const im = document.createElement('div'); im.className = 'wsview'; im.innerHTML = `<img src="art/ws/1/${String((pgi < 0 ? startPage() : pgi) + 1 + wi * 8).padStart(2, '0')}.webp" alt="">`; im.onclick = ev => { ev.stopPropagation(); im.remove(); }; c.appendChild(im); return; }
         if (e.target.closest('.playb')) { const v = A.querySelector('video'); if (v) v.play().catch(() => {}); return; }
         if (e.target.closest('.scr.vid video')) { const v = e.target; if (!v.paused) v.pause(); return; }
-        if (pgi !== 3) { if (onTap) onTap(e); return; }   // every page but 04 looks after its own taps
+        if (wi !== 0 || pgi !== 3) { if (onTap) onTap(e); return; }   // every page but 04 looks after its own taps
         if (lock || cur < 0 || cur >= SH.length) return; const q = SH[cur], at = pt(e), ship = A.querySelector('.ship');
         const vx = e.target.closest('.vx');
         if (vx) { if (vx.classList.contains('on')) return; vx.classList.add('on'); vx.setAttribute('r', 22); got++; const cn = A.querySelector('.count'); cn.textContent = got; cn.classList.remove('bump'); void cn.offsetWidth; cn.classList.add('bump'); snd.ding(got); burst(at[0], at[1], 18, 7);
@@ -475,8 +768,8 @@
           else { ship.classList.add('roll'); snd.boing(); gerry('Hee hee! It is round all around. No sides meet!', '히히! 둥글둥글해요. 만나는 변이 없어요!', 'think'); } }
       };
       hub();
-    }),
-  };
+    });
+  const ACTS = { '1-0': mkWeek(0), '1-1': mkWeek(1), '1-2': mkWeek(2), '1-3': mkWeek(3) };
   /* ---------- My Discussion Book (boss, 24 Nov 2026: the same idea as Start PBL's My Speech Book) ----------
      One book per month, the 5th step of the planet, open once the four weeks are done. It opens shut on the month's
      worksheet cover and then shows ALL the month's worksheet pages, two by two like the printed book (user, 24 Nov).
@@ -712,7 +1005,7 @@
   const hp = new URLSearchParams(location.hash.slice(1)); if (hp.has('still')) document.body.classList.add('still'); if (hp.has('done')) { S.done = +hp.get('done'); S.stars = S.done * 5; S.stop = +(hp.get('stop') || 0); }
   setStars(); if (hp.has('deco')) S.deco = hp.get('deco').split('').map(Number);
   if (hp.has('log')) { planet(0, 0); setTimeout(() => missionLog(1), 1800); } else if (hp.has('book')) { let back = null; try { const u = new URL(hp.get('back') || '', location.href); if (hp.get('back') && u.origin === location.origin) back = u.href; } catch (e) {}   // only an address on this same site
-    planet(0, 0); setTimeout(() => discussionBook(parseInt(hp.get('book')) || 1, back ? () => { location.href = back; } : null, null, back), back ? 250 : 1800); } else if (hp.has('act')) { planet(0, 0); setTimeout(() => ACTS['1-0'](), 1800); } else if (hp.has('map')) journey(); else if (hp.has('game')) { game(hp.get('game') in SHAPES ? hp.get('game') : null); if (hp.has('say')) setTimeout(() => G && (G.run = false, G.speak()), 900); } else if (hp.has('mine')) mine(); else if (hp.has('p')) planet(+hp.get('g') || 0, +hp.get('p')); else if (hp.has('g')) galaxy(+hp.get('g')); else universe(false);
+    planet(0, 0); setTimeout(() => discussionBook(parseInt(hp.get('book')) || 1, back ? () => { location.href = back; } : null, null, back), back ? 250 : 1800); } else if (hp.has('act')) { planet(0, 0); setTimeout(() => (ACTS['1-' + ((+hp.get('act') || 1) - 1)] || ACTS['1-0'])(), 1800); } else if (hp.has('map')) journey(); else if (hp.has('game')) { game(hp.get('game') in SHAPES ? hp.get('game') : null); if (hp.has('say')) setTimeout(() => G && (G.run = false, G.speak()), 900); } else if (hp.has('mine')) mine(); else if (hp.has('p')) planet(+hp.get('g') || 0, +hp.get('p')); else if (hp.has('g')) galaxy(+hp.get('g')); else universe(false);
   if (hp.has('pass')) setTimeout(passport, 600);
   window.__fmWorld = { get game() { return G; }, journey, startGame: game, get state() { return S; }, get busy() { return busy; }, set(n) { S.done = n; S.stars = n * 5; S.stop = 0; S.deco = []; save(); setStars(); universe(false); } };   // for testing the sample
 })();

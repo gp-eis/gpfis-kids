@@ -1,0 +1,28 @@
+/* CHOOSE YOUR AIRSHIP (hangar.js): sky coins buy a different-looking ship. Same wooden-frame look as the Flight Log. */
+#shipbtn { background: var(--red); color: #fff; }
+#shipbtn small { margin-left: 4px; }
+body.onisle #shipbtn, body.inroom #shipbtn { display: none; }
+#hangar { position: absolute; inset: 0; z-index: 60; background: rgba(15, 40, 90, .55); }
+#hangar .sheet { position: absolute; left: 50%; top: 150px; width: 1560px; height: 600px; margin-left: -780px; transform: scale(var(--s, 1)); transform-origin: 50% 40%; background: #fffaf0; border-radius: 34px; border: 10px solid #b5793b; box-sizing: border-box; box-shadow: 0 14px 0 rgba(0, 40, 90, .28); animation: pop .4s var(--boing); }
+#hangar h1 { position: absolute; left: 50%; top: -36px; translate: -50% 0; margin: 0; padding: 7px 34px; border-radius: 26px; background: #b5793b; color: #fff; font-size: 26px; white-space: nowrap; }
+#hangar h1 small { font-family: 'Noto Sans KR'; font-size: .62em; opacity: .85; margin-left: 6px; }
+#hangar .x { position: absolute; right: -20px; top: -24px; border: 0; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; font: 700 26px Fredoka; box-shadow: 0 5px 0 #a52d17; z-index: 2; }
+#hangar .purse { position: absolute; left: 26px; top: -30px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 28px; padding: 5px 22px 5px 8px; font-size: 28px; box-shadow: 0 6px 0 rgba(0, 40, 90, .2); }
+#hangar .purse img { width: 42px; height: 42px; }
+#hangar .grid { position: absolute; left: 26px; right: 26px; top: 40px; bottom: 74px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+#hangar .shp { position: relative; border: 0; font-family: inherit; color: var(--ink); background: linear-gradient(#bfe6ff, #e9f6ff); border-radius: 26px; box-shadow: 0 6px 0 rgba(0, 40, 90, .12); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 26px 10px 20px; cursor: pointer; }
+#hangar .shp img.pic { width: 248px; max-width: 92%; filter: drop-shadow(0 10px 8px rgba(0, 40, 90, .25)); }
+#hangar .shp b { font-size: 26px; } #hangar .shp b small { display: block; font: 500 16px 'Noto Sans KR'; color: #6a7190; margin-top: 2px; }
+#hangar .buy { white-space: nowrap; display: flex; align-items: center; gap: 6px; background: var(--red); color: #fff; border-radius: 28px; padding: 7px 24px 7px 9px; font-size: 26px; font-weight: 700; box-shadow: 0 5px 0 #a52d17; }
+#hangar .buy img { width: 36px; height: 36px; }
+#hangar .shp.on { outline: 7px solid #2fb86a; } #hangar .shp.on .buy { background: #2fb86a; box-shadow: 0 5px 0 #1f8a4c; padding: 7px 24px; }
+#hangar .shp.mine .buy { background: #fff; color: var(--ink); box-shadow: 0 5px 0 rgba(0, 40, 90, .2); padding: 7px 24px; }
+#hangar .shp.no img.pic { filter: grayscale(.55) brightness(1.05) drop-shadow(0 10px 8px rgba(0, 40, 90, .2)); opacity: .8; }
+#hangar .shp.no .buy { background: #9aa1b5; box-shadow: 0 5px 0 #6f768c; }
+#hangar .shp em { position: absolute; left: 0; right: 0; bottom: 2px; font-style: normal; font-size: 14px; font-weight: 600; color: #8a90a6; }
+#hangar .shp.shake { animation: shake .45s; } #hangar .shp.tap { animation: hgtap .3s; }
+@keyframes hgtap { 50% { transform: scale(.95); } }
+#hangar .shp.new { animation: pop .5s var(--boing); }
+#hangar .tip { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 21px; font-weight: 600; color: #6a7190; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+#hangar .tip img { height: 34px; } #hangar .tip small { font-family: 'Noto Sans KR'; font-size: .78em; opacity: .8; margin-left: 8px; }
+body.still #hangar .sheet { animation: none; }

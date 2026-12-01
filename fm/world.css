@@ -620,3 +620,21 @@ body.still *, body.still .screen.on { animation: none !important; transition: no
 .mtab.on { background: #fff; color: #2b2d3a; box-shadow: 0 7px 0 #b9bde6; }
 .mlog.ph .mweeks { display: block; left: 50%; right: auto; margin: 0 0 0 -78px; top: 100px; width: 440px; max-width: none; transform: scale(1.62); transform-origin: 0 0; }
 .mlog.ph .mwk { display: none; animation: none; } .mlog.ph .mwk.cur { display: block; }
+
+/* ---------- weeks 2-4 of month 1 (28 Nov 2026): shapes to tap, boxes to sort into, dots to join, rulers ---------- */
+.pga .sh { fill: #fff; stroke: #2b2d3a; stroke-width: 6; stroke-linejoin: round; transition: fill .2s; } .pga .ln { fill: none; stroke: #2b2d3a; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.pga .shf { stroke: #2b2d3a; stroke-width: 5; stroke-linejoin: round; } .pga .hitr { fill: transparent; } .pga .pk { cursor: pointer; } .pga .pk.on .sh { fill: var(--pc, #ffd84d); } .pga .pk.on { animation: vpop .4s var(--boing); transform-origin: center; transform-box: fill-box; }
+.pga .no { animation: shake .45s; transform-origin: center; transform-box: fill-box; }
+.pga .tkm { stroke: #e23939; stroke-width: 5; stroke-linecap: round; } .pga .brg { stroke: #a8683a; stroke-width: 9; fill: #fff6e6; } .pga .bolt { fill: #2b2d3a; pointer-events: none; } .pga .hny { fill: #fff2c2; stroke: #c98a17; stroke-width: 6; }
+.pga .rul rect { fill: #ffe9a8; stroke: #c98a17; stroke-width: 2.5; } .pga .rul line { stroke: #2b2d3a; stroke-width: 2.5; } .pga .rul text { font-weight: 600; } .pga .side { stroke: #e23939; stroke-width: 10; stroke-linecap: round; }
+.pga .nb text { pointer-events: none; }
+.pga .sb { cursor: pointer; } .pga .sb.hit rect { fill: #fff3c4; stroke: var(--gold); } .pga .sb .bn { fill: #9a9fc0; } .pga .itm { transition: transform .45s cubic-bezier(.5, 0, .8, .4), opacity .45s; transform-origin: center; transform-box: fill-box; } .pga .itm.fly { transform: translateY(150px) scale(.2); opacity: 0; }
+.pga .bico .sh { stroke-width: 4; fill: var(--bf, #dfe6ff); } .pga .bico .tkm { stroke-width: 3; } .pga .bigs .sh { fill: var(--bf, #ffd84d); stroke-width: 7; }
+.pga .jh { fill: transparent; } .pga .jc { fill: #2b2d3a; } .pga .jd { cursor: pointer; } .pga .jd.on .jc { fill: #e23939; } .pga .jd.nx .jc { fill: #e23939; animation: pulse 1s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.pga .jln { stroke: #e23939; stroke-width: 8; stroke-linecap: round; } .pga .jfill { fill: transparent; } .pga.choose .js { cursor: pointer; } .pga .js.ok .jfill { fill: #ffe680; } .pga .js.stop .jfill { fill: #e23939; } .pga .js.stop .jln { stroke: #fff; } .pga .js.stop .jd text { fill: #2b2d3a; } .pga .stopt { fill: #fff; pointer-events: none; }
+.pga .tbr { fill: #fffaf0; stroke: #e1e3f7; stroke-width: 5; } .pga .tb.cur .tbr { stroke: #7f8cff; stroke-width: 7; } .pga .tb.ok .tbr { stroke: var(--gold); fill: #fff6d8; } .pga .tb:not(.cur) .gd { opacity: .45; } .pga .tb.cur .gd { cursor: pointer; }
+.pga .gc { fill: #2b2d3a; } .pga .gd.on .gc { fill: #e23939; r: 11px; } .pga .gd.start .gc { fill: #2fa35a; } .pga .tri { stroke: #e23939; stroke-width: 6; stroke-linejoin: round; } .pga .tri.bad { stroke: #e23939; stroke-dasharray: 10 8; }
+.pga .sd { cursor: pointer; } .pga .sdh { stroke: transparent; stroke-width: 34; stroke-linecap: round; } .pga .sdl { stroke: #2b2d3a; stroke-width: 7; stroke-linecap: round; transition: stroke .2s, stroke-width .2s; } .pga .sd.on .sdl { stroke-width: 12; }
+.pga .cnt3 circle { fill: #2b2d3a; } .pga .cnt3 text { fill: #fff; } .pga .gnd { stroke: #2b2d3a; stroke-width: 8; stroke-linecap: round; } .pga .bld { stroke: #2b2d3a; stroke-width: 5; stroke-linejoin: round; }
+.pga .mfr rect { fill: #fff; stroke-width: 10; } .pga .mfr.cur rect { fill: #fff8dc; } .pga .mfr:not(.cur):not(.ok) { opacity: .55; } .pga .tcell rect { fill: #f3f4ff; stroke: #dfe2ff; stroke-width: 3; } .pga .tcell.ok rect { fill: #fff6d8; stroke: var(--gold); }
+.pga .askg.wait { opacity: .28; pointer-events: none; }
