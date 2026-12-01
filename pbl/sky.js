@@ -51,11 +51,11 @@
     } catch (e) {} };
   heal();
   // STARS COME ONLY FROM THE ACTIVITIES (user, 27 Nov: too many stars came from the clouds and falling boxes). The star counter is
-  // worked out, never added to: every speaking star saved in the pages (0 to 3 an activity) plus five for each place built.
+  // worked out, never added to: every speaking star saved in the pages (0 to 3 an activity). Since 1 Dec 2026 a built place gives 5 coins, not stars.
   // Clouds and treasure boxes give SKY COINS instead (S.coins, their own counter), which will be for decorating the airship.
   // A save from before this change kept its sky stars inside S.stars: they are turned into coins once.
   const places = () => Object.values(S.built).reduce((n, b) => n + (b || []).length, 0);
-  const countStars = () => { let n = 0; try { const P = JSON.parse(localStorage.getItem('spbl.pages') || '{}'); for (const m in P) for (const w in P[m]) for (const id in P[m][w]) n += +((P[m][w][id] || {}).stars) || 0; } catch (e) {} return n + places() * 5; };
+  const countStars = () => { let n = 0; try { const P = JSON.parse(localStorage.getItem('spbl.pages') || '{}'); for (const m in P) for (const w in P[m]) for (const id in P[m][w]) n += +((P[m][w][id] || {}).stars) || 0; } catch (e) {} return n; };   // built places give coins, not stars (user 1 Dec 2026)
   // WHAT THE COINS ARE FOR (user, 28 Nov): buying a different-LOOKING airship. Coins are kept as two totals that only ever grow,
   // earned and spent, so that two open pages can never lose a purchase or hand coins back; what the child has = earned - spent.
   // S.ships = the ships bought, S.ship = the one flying now ('' = the first, Rainbow ship).
@@ -63,7 +63,7 @@
     ['sunset', 'Sunset', '노을', 90, 'art/ships/sunset.webp'], ['snow', 'Snow', '눈', 120, 'art/ships/snow.webp']];
   if (typeof S.earned !== 'number') { S.earned = typeof S.coins === 'number' ? S.coins : Math.max(0, (S.stars || 0) - places() * 5); S.spent = 0; }
   if (!Array.isArray(S.ships)) S.ships = []; if (typeof S.ship !== 'string' || (S.ship && !S.ships.includes(S.ship))) S.ship = '';
-  const coins = () => Math.max(0, S.earned - S.spent);
+  const coins = () => Math.max(0, S.earned + places() * 5 - S.spent);   // PLACES GIVE COINS (user 1 Dec 2026, was five stars): each built place is worth 5 coins, worked out from the places so a healed place gets its coins too
   S.coins = coins(); S.stars = countStars();
   // SAVING NEVER LOSES A BUILT PLACE (24 Nov): another tab, or the demo filler, may have written the save after this page read it.
   // So each save first reads what is stored and keeps every built place and the higher star count from it.
@@ -540,8 +540,9 @@
     const im = pic.querySelectorAll('img.st')[nb], pw = parseFloat(pic.style.width), ph = parseFloat(pic.style.height), at0 = `${PLOTS[i][0] * pw}px ${PLOTS[i][1] * ph}px`;
     if (im) { im.style.transition = 'none'; im.style.clipPath = `circle(0px at ${at0})`; im.classList.add('on'); void im.offsetWidth; im.style.transition = ''; im.style.clipPath = `circle(${pw * .26}px at ${at0})`; setTimeout(() => { im.style.clipPath = ''; }, 1300); }
     if (nx) nx.classList.remove('later');
-    setTimeout(() => { if (pic) { hopB(i); chat([`Wow! Look at ${low(NAMES[i])} now!`, `We built ${low(NAMES[i])}! Five stars!`]); } }, 1350);   // the new building says hello
+    setTimeout(() => { if (pic) { hopB(i); chat([`Wow! Look at ${low(NAMES[i])} now!`]); } }, 1350);   // the new building says hello
     const r = el.getBoundingClientRect(), o = pt({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+    for (let k = 0; k < 5; k++) setTimeout(() => flyStar(o.x + rnd(-40, 40), o.y + rnd(-30, 10), 0), 700 + k * 140);   // five coins fly to the coin counter (the count itself comes from the places)
     setTimeout(() => { burst(o.x, o.y, 40, 420); for (let n = 0; n < 8; n++) puff(o.x + rnd(-120, 120), o.y + 50 + rnd(-10, 20), 16, false); }, 400);
     mates.forEach(m => again(m, 'jump')); mc.forEach(c => c.pose('cheer', 1500));
     (S.built[cur.n] = built(cur.n)).push(i); addStars(); refresh(); busy = false;
