@@ -34,11 +34,14 @@
       lgr: [['watch', 'Watch', '🎬'], ['abc', 'ABC', '🔤'], ['sheet', 'Speak', '🎤'], ['dictation', 'Grammar', '🧩'], ['book', 'Speaking Book', '📖']],
       fm: [['video', 'Video', '🎬'], ['game', 'Activity', '🧩'], ['talk', 'Discussion', '💬']] },   // Fresh Math's middle part is never called a "game" (user, 24 Nov); its id stays 'game'
     PROGS: ['pbl', 'lgr', 'fm'],
-    /* Start PBL rooms ("island-place" = month-week), from the Start PBL chat (24 Nov 2026): [activity id, its title], in order.
+    /* Start PBL rooms ("island-place" = month-week), from the Start PBL chat (24 Nov 2026; island 1 rebuilt to four weeks of 8, 3 Dec): [activity id, its title], in order.
        The video comes first and the Speech Book last in every room. A room that is not listed uses 1-1, as the game does.
        Start PBL activities are logged as '<month>-<week>/<id>' because the same ids repeat in other months. */
     ROOMS: {
-      '1-1': [['mirror', 'Who am I?'], ['tablet', 'Hello! I am Emma.'], ['frames', 'Sam and Lily'], ['board', 'Words about me'], ['shelf', 'What am I good at?'], ['easel', 'This is me!']],
+      '1-1': [['mirror', 'Who am I?'], ['tablet', 'Hello! I am Emma.'], ['name', 'My name'], ['face', 'My face'], ['hair', 'My hair'], ['grow', 'I am growing!'], ['words', 'Words about my face'], ['easel', 'This is me!']],
+      '1-2': [['feel', 'How do I feel?'], ['they', 'How do they feel?'], ['faces', 'Draw the faces'], ['happywhen', 'I am happy when …'], ['sad', 'When I feel sad'], ['talk', 'Feelings talk'], ['week', 'My feelings week'], ['fbook', 'My feelings book']],
+      '1-3': [['like', 'What do I like?'], ['frames', 'Sam and Lily'], ['amlike', 'What am I like?'], ['shelf', 'What am I good at?'], ['can', 'I can!'], ['cando', 'Things I can do'], ['medal', 'My star talent'], ['guess', 'Guess who!']],
+      '1-4': [['day', 'My day'], ['mornight', 'Morning or night?'], ['wake', 'When do I wake up?'], ['want', 'What do I want to be?'], ['uses', 'Who uses it?'], ['future', 'Me in the future'], ['mybook', 'My book about me'], ['cantalk', 'I can talk about me!']],
       '2-1': [['photos', 'Meet my friends!'], ['cans', 'Hello, friend!'], ['frames', 'Ben and Mia'], ['desk', 'Ask a friend'], ['scope', 'Find a friend who ...'], ['board', 'Words about friends'], ['chest', 'What do we do together?'], ['easel', 'My friend and me']],
       '2-2': [['portraits', 'We are all different'], ['hoops', 'Same and different'], ['baskets', 'Same or different?'], ['heartjar', 'Is it kind?'], ['door', 'Everyone can play'], ['thumb', 'Thumbs up!'], ['easel', 'Be kind!'], ['pad', 'All friends']],
       '2-3': [['masks', 'How does he feel?'], ['medals', 'A good friend ...'], ['cookies', "Let's share!"], ['mailbox', 'Caring words'], ['sign', 'What should we do?'], ['board', 'Words about kindness'], ['card', 'Thank you, friend!'], ['calendar', 'My kind week']],

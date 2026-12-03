@@ -61,3 +61,6 @@ body.inroom #logbtn { display: none; }
 body.still #log .sheet { animation: none; }
 #log .sum svg.ic { width: 62px; height: 52px; flex: none; filter: drop-shadow(0 2px 0 rgba(0, 40, 90, .18)); }
 #log .stars::first-letter { color: #f09a1a; }
+/* a week now has eight activities (3 Dec): the row of icons is a little tighter so the Hear button stays inside */
+#log .steps { gap: 2px; } #log .st { width: 49px; } #log .st u, #log .key u { width: 49px; height: 41px; } #log .st u b { top: 11px; font-size: 19px; }
+#log .key u { width: 36px; height: 28px; }

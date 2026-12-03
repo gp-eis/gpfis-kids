@@ -47,6 +47,9 @@ window.Room = (() => {
     const o = { level: 2, quiet: !!el || quiet }; if (who === 'penny' || who === 'gerry') o.who = who; else if (who) o.voice = who;
     return Crew.say(text, o).then(() => { if (el) el.classList.remove('saying'); });
   }
+  // EVERY ITEM SAYS ITS NAME WHEN TOUCHED (user, 3 Dec): 'a present', 'happy', 'I talk to Mom.' ... No clips are recorded for these yet
+  // (contents may still change), so they play in the stand-in voice; a recorded clip is used by itself once one exists.
+  const name = w => { if (w) say(String(w), null, true); };
   const chat = (a, level = 1) => Crew.say(Array.isArray(a) ? Crew.pick(a) : a, { level });
   let praiseT = 0, wrongT = 0;
 
@@ -72,6 +75,109 @@ window.Room = (() => {
     root.querySelector('.wipe').addEventListener('click', () => { getPad().clear(); K().snd.boing(); });
     return { col: () => col, stamp: () => stamp };
   }
+  // ---------- THE DRAWING STUDIO (user, 3 Dec: "like the GB Magic Library create activity", layout 2 tidied) ----------
+  // One card: six tools down the left (pencil, crayon, marker, brush, fill bucket, eraser), the paper(s) in the middle, ten colours on the right,
+  // and under them one bar: three sizes | picture stamps | Undo, New paper. The marks come from kit/paint-textures.js (the GB book maker's piece).
+  // On the right of the card: the sentence, what to pick or what to draw, and ONE button: "Say it!" while drawing, "Done" while speaking.
+  // SPEAKING: "Say it!" turns the bar under the paper into the speaking bar (same place, same width); "Draw more" brings the tools back.
+  const ST_TOOLS = ['pencil', 'crayon', 'marker', 'brush', 'fill', 'erase'];
+  const ST_NAME = { pencil: 'pencil', crayon: 'crayon', marker: 'marker', brush: 'paint brush', fill: 'paint bucket', erase: 'eraser' };
+  const ST_SVG = {
+    brush: '<path class="f" d="M20 17c-8-4-8 6-14 7 4 5 13 3 14-7Z"/><path d="m18 15 8-10a3 3 0 0 1 4 4L20 19"/>',
+    pencil: '<path class="f" d="m8 19 15-15 6 6-15 15-9 3Z"/><path d="m20 7 6 6M8 19l6 6M5 28l4-1-3-3"/>',
+    marker: '<path class="f" d="m11 18 11-14 7 6-12 13Z"/><path d="m11 18 6 5-4 5H5v-5ZM20 6l7 6"/>',
+    crayon: '<path class="f" d="m7 21 15-15 5 5-15 15-7 2Z"/><path d="m15 13 5 5M11 17l5 5M22 6l3-3 5 5-3 3"/>',
+    fill: '<path class="f" d="m10 5 15 15-10 9L2 16 13 5Z"/><path d="M6 12l13 13M23 20c0-5 5-8 5-8s5 5 1 8c-2 2-6 2-6 0Z"/>',
+    erase: '<path class="f" d="m5 19 14-15a3 3 0 0 1 4 0l7 7-15 16H8l-3-3a4 4 0 0 1 0-5Z"/><path d="m11 13 12 12M15 28h15"/>'
+  };
+  const ST_TC = { brush: '#4a9be8', pencil: '#ffc93c', marker: '#3cc47c', crayon: '#e8452c', fill: '#b58be8', erase: '#f9a9c6' };
+  const ST_COLS = ['#1c2550', '#e8452c', '#ff9f1c', '#ffd23c', '#3cc47c', '#4a9be8', '#b58be8', '#f48fb1', '#8a5a36', '#ffffff'];
+  const ST_STAMPS = ['stars', 'kind', 'mydream', 'cake', 'dogs'], ST_SIZES = [12, 24, 42], ST_STAMP = [70, 110, 160];
+  // papers = [{ w, h, label, round }] (sizes with the white frame); side = what stands on the right; todo = the names of the things to draw (ticked when drawn)
+  function studioHTML(papers, side, todo) {
+    return `<div class="stu"><div class="stc"><div class="sttools">${ST_TOOLS.map(n => `<button data-t="${n}" style="--tc:${ST_TC[n]}"><svg viewBox="0 0 34 34">${ST_SVG[n]}</svg></button>`).join('')}</div>` +
+      `<div class="stpapers n${papers.length}">${papers.map(p => `<div class="stp${p.round ? ' round' : ''}${p.cls ? ' ' + p.cls : ''}" style="width:${p.w}px;height:${p.h}px"><canvas width="${p.w - (p.round ? 20 : 28)}" height="${p.h - (p.round ? 20 : 28)}"></canvas>${p.label ? `<span>${p.label}</span>` : ''}</div>`).join('')}</div>` +
+      `<div class="stcols">${ST_COLS.map(c => `<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>` +
+      `<div class="stbar"><div class="stsz">${[14, 26, 40].map((d, i) => `<button data-z="${i}"><u style="width:${d}px;height:${d}px"></u></button>`).join('')}</div><hr>` +
+      `<div class="stst">${ST_STAMPS.map(n => `<button data-s="${n}"><img src="art/ws/ic-${n}.png" alt=""></button>`).join('')}</div><hr>` +
+      `<div class="stdo"><button class="undo">↶ Undo</button><button class="newp">↺ New paper</button></div></div></div>` +
+      `<div class="stside">${side || ''}${todo ? `<div class="todo">${todo.map((l, i) => `<button data-i="${i}"><u></u>${l}</button>`).join('')}</div>` : ''}<button class="tosay">🎤 Say it!</button></div></div>`;
+  }
+  // fill bucket: colours the patch that was touched (the empty paper counts as a patch too)
+  function flood(cv, c, x, y, hex) {
+    const W = cv.width, H = cv.height; x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= W || y >= H) return false;
+    const im = c.getImageData(0, 0, W, H), d = im.data, rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), s0 = (y * W + x) * 4, t = [d[s0], d[s0 + 1], d[s0 + 2], d[s0 + 3]], clear = t[3] < 8;
+    if (!clear && t[3] > 240 && rgb.every((v, i) => Math.abs(v - t[i]) < 6)) return false;
+    const ok = i => clear ? d[i + 3] < 8 : d[i + 3] >= 8 && Math.abs(d[i] - t[0]) <= 46 && Math.abs(d[i + 1] - t[1]) <= 46 && Math.abs(d[i + 2] - t[2]) <= 46 && Math.abs(d[i + 3] - t[3]) <= 70;
+    const seen = new Uint8Array(W * H), q = new Int32Array(W * H), edge = []; let h = 0, n = 1; q[0] = y * W + x; seen[q[0]] = 1;
+    while (h < n) {
+      const p = q[h++], i = p * 4; if (!ok(i)) { edge.push(p); continue; }
+      d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255; seen[p] = 2;
+      const px = p % W; for (const nx of [px > 0 ? p - 1 : -1, px < W - 1 ? p + 1 : -1, p >= W ? p - W : -1, p < W * (H - 1) ? p + W : -1]) if (nx >= 0 && !seen[nx]) { seen[nx] = 1; q[n++] = nx; }
+    }
+    // the soft rim of a line next to the patch gets the colour UNDER it, so no pale ring is left between the line and the fill
+    for (const p of edge) { const i = p * 4, al = d[i + 3] / 255; if (al >= 1) continue; for (let k2 = 0; k2 < 3; k2++) d[i + k2] = Math.round(d[i + k2] * al + rgb[k2] * (1 - al)); d[i + 3] = 255; }
+    c.putImageData(im, 0, 0); return true;
+  }
+  // o.can() = may the child go on to speaking?  o.onInk(i, has) = paper i has / has no drawing now.  o.onTouch(i, fresh) = paper i was touched
+  function studio(s, o = {}) {
+    const a = s.a, k = K(), T = window.GPPaintTextures, root = a.querySelector('.stu'), card = root.querySelector('.stc'), side = root.querySelector('.stside');
+    const sayb = a.querySelector('.sayit'), okb = a.querySelector('.ok'), tosay = side.querySelector('.tosay'), ticks = [...side.querySelectorAll('.todo button')];
+    a.classList.add('stu-on', 'more'); card.append(sayb); side.append(okb);   // the speaking bar and Done live inside the studio, so nothing jumps
+    sayb.querySelector('.row').insertAdjacentHTML('beforeend', '<button class="morebtn">✎ Draw more</button>');
+    let tool = 'crayon', paintTool = 'crayon', col = ST_COLS[1], size = 1, stamp = '', cur = 0, seed = 1, speaking = false; const undo = [];
+    const SI = {}; ST_STAMPS.forEach(n => { SI[n] = new Image(); SI[n].src = `art/ws/ic-${n}.png`; });
+    const fit = () => { if (!root.isConnected) return removeEventListener('resize', fit); root.style.zoom = 1; root.style.zoom = Math.min(1, (k.W() - 236) / root.offsetWidth).toFixed(3); };
+    addEventListener('resize', fit); fit();
+    const show = () => {
+      card.querySelectorAll('.sttools button').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+      card.querySelectorAll('.stcols button').forEach(b => b.classList.toggle('on', b.dataset.c === col && tool !== 'erase' && tool !== 'stamp'));
+      card.querySelectorAll('.stsz button').forEach(b => b.classList.toggle('on', +b.dataset.z === size));
+      card.querySelectorAll('.stst button').forEach(b => b.classList.toggle('on', tool === 'stamp' && b.dataset.s === stamp));
+      card.querySelector('.undo').disabled = !undo.length; card.style.setProperty('--pc', col);
+    };
+    const has = P1 => { const d = P1.c.getImageData(0, 0, P1.cv.width, P1.cv.height).data; for (let i = 3; i < d.length; i += 16) if (d[i] > 8) return true; return false; };
+    const sync = () => { const ready = !o.can || o.can(); tosay.classList.toggle('on', ready); if (!ready && speaking) { speaking = false; a.classList.add('more'); s.ready(false); } };
+    const mark = (i, v) => { if (ticks[i]) ticks[i].classList.toggle('on', v); o.onInk && o.onInk(i, v); sync(); show(); };
+    const pick = i => { const fresh = cur !== i; cur = i; P.forEach((p, j) => p.el.classList.toggle('cur', P.length > 1 && j === i)); return fresh; };
+    const P = [...card.querySelectorAll('.stp')].map((el, i) => {
+      const cv = el.querySelector('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); let g = null, inked = false;
+      const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+      const snap = () => { const d = c.getImageData(0, 0, cv.width, cv.height); undo.push({ i, d }); if (undo.length > 14) undo.shift(); return d; };
+      const draw = () => { c.putImageData(g.base, 0, 0); c.save(); if (g.opt.tool === 'erase') c.globalCompositeOperation = 'destination-out'; T.renderStroke(c, g.pts, g.opt); c.restore(); };
+      cv.addEventListener('pointerdown', e => {
+        e.stopPropagation(); e.preventDefault(); if (g) return; const fresh = pick(i); if (o.onTouch) o.onTouch(i, fresh || !inked); const q = pt(e), base = snap();
+        if (tool === 'stamp') { const im = SI[stamp], w = ST_STAMP[size]; if (im && im.naturalWidth) { c.drawImage(im, q.x - w / 2, q.y - w / 2, w, w * im.naturalHeight / im.naturalWidth); k.snd.boing(); inked = true; mark(i, true); } else undo.pop(); return; }
+        if (tool === 'fill') { if (flood(cv, c, q.x, q.y, col)) { k.snd.pop(); inked = true; mark(i, true); } else { undo.pop(); show(); } return; }
+        g = { id: e.pointerId, base, pts: [q], opt: { tool, color: col, size: ST_SIZES[size] * (tool === 'erase' ? 1.5 : tool === 'pencil' ? 1.6 : 1), seed: ++seed } };
+        try { cv.setPointerCapture(e.pointerId); } catch (er) {} draw();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!g || e.pointerId !== g.id) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        for (const m of ev.length ? ev : [e]) { const q = pt(m), l = g.pts[g.pts.length - 1]; if (Math.hypot(q.x - l.x, q.y - l.y) > .6) g.pts.push(q); }
+        draw();
+      });
+      const up = e => { if (!g || (e && e.pointerId !== g.id)) return; const er = g.opt.tool === 'erase'; g = null; inked = er ? has(me) : true; mark(i, inked); };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      const me = { el, cv, c, set: v => { inked = v; }, stop: () => { g = null; } };
+      return me;
+    });
+    card.querySelectorAll('.sttools button').forEach(b => b.addEventListener('click', () => { tool = b.dataset.t; if (tool !== 'erase') paintTool = tool; k.snd.pop(); k.again(b, 'yes'); name(ST_NAME[tool]); show(); }));
+    card.querySelectorAll('.stcols button').forEach(b => b.addEventListener('click', () => { col = b.dataset.c; if (tool === 'erase' || tool === 'stamp') tool = paintTool; k.snd.pop(); k.again(b, 'yes'); show(); }));
+    card.querySelectorAll('.stsz button').forEach(b => b.addEventListener('click', () => { size = +b.dataset.z; k.snd.pop(); k.again(b, 'yes'); show(); }));
+    card.querySelectorAll('.stst button').forEach(b => b.addEventListener('click', () => { if (tool === 'stamp' && stamp === b.dataset.s) tool = paintTool; else { tool = 'stamp'; stamp = b.dataset.s; } k.snd.pop(); k.again(b, 'yes'); show(); }));
+    card.querySelector('.undo').addEventListener('click', () => { const u = undo.pop(); if (!u) return; const p = P[u.i]; p.stop(); p.c.putImageData(u.d, 0, 0); const v = has(p); p.set(v); k.snd.boing(); mark(u.i, v); });
+    card.querySelector('.newp').addEventListener('click', () => { const p = P[cur]; if (!has(p)) return; p.stop(); undo.push({ i: cur, d: p.c.getImageData(0, 0, p.cv.width, p.cv.height) }); p.c.clearRect(0, 0, p.cv.width, p.cv.height); p.set(false); k.snd.poof ? k.snd.poof() : k.snd.boing(); mark(cur, false); });
+    ticks.forEach((b, i) => b.addEventListener('click', () => { pick(i); k.snd.pop(); k.again(P[i].el, 'yes'); name(b.textContent); }));
+    tosay.addEventListener('click', () => { if (!tosay.classList.contains('on')) { k.snd.nope(); k.again(tosay, 'no'); return o.hint && chat(o.hint); } k.snd.pop(); speaking = true; a.classList.remove('more'); s.ready(); });
+    sayb.querySelector('.morebtn').addEventListener('click', () => { Crew.hush(); k.snd.pop(); a.classList.add('more'); });
+    pick(0); show(); sync();
+    return {
+      data: i => P[i || 0].cv.toDataURL('image/png'), sync,
+      // an earlier drawing goes back on its paper, whole and not stretched
+      put(i, d) { if (!d) return; const p = P[i], im = new Image(); im.onload = () => { const z = Math.min(p.cv.width / im.width, p.cv.height / im.height), w = im.width * z, h = im.height * z; p.c.drawImage(im, (p.cv.width - w) / 2, (p.cv.height - h) / 2, w, h); p.set(true); if (ticks[i]) ticks[i].classList.add('on'); }; im.src = d; }
+    };
+  }
   // drag a thing with a finger; onDrop(target) says whether it was right (wrong ones spring back)
   function drag(el, targets, onDrop) {
     let sx, sy, on = false;
@@ -92,6 +198,8 @@ window.Room = (() => {
     if (!box) return; box.querySelectorAll('#act .hl').forEach(m => K().again(m, 'jump')); Crew.all().filter(c => c.rank === 3).forEach(c => c.pose('cheer', 700));
     if (performance.now() - praiseT > 9000) { praiseT = performance.now(); chat(['Good one!', 'Yes!', 'Great!', 'Well done!', 'You got it!', 'Nice!', 'That is right!'], 0); }
   }
+  // the letter keys show BIG letters for the first letter of a name, then small letters (user, 3 Dec)
+  const keyCase = (a, name) => a.querySelectorAll('.keys button:not(.del)').forEach(b => { b.textContent = name ? b.textContent.toLowerCase() : b.textContent.toUpperCase(); });
   const clap = () => { for (let i = 0; i < 14; i++) setTimeout(() => K().snd.rattle(), i * 90 + rnd(0, 40)); };
   const chipsOf = (list, cls, on) => list.map(([e, w], i) => `<button class="${cls}${on.includes(w) ? ' on' : ''}" data-w="${w}" style="--a:${i * (360 / list.length) - 90}deg;--d:${i * -.45}s"><i>${e}</i>${w}</button>`).join('');
   const emo = (t, w) => ((t.words || t.items || t.likes || []).find(x => x[1] === w) || [''])[0];
@@ -175,7 +283,7 @@ window.Room = (() => {
     const a = box.querySelector('#act'), T = window.Talk, id = t.id, stage = t.type === 'stage';
     a.style.setProperty('--c', t.col);
     const P = plays(), pi = P.indexOf(t), nextT = flow && pi >= 0 ? P[pi + 1] : null;
-    a.dataset.id = id;
+    a.dataset.id = id; a.classList.remove('stu-on', 'more');
     a.innerHTML = `<button class="back pill">← Room <small>방으로</small></button><h2>${t.title}</h2><p class="sub">${sub}</p><div class="body">${body}</div>` +
       (pi >= 0 ? `<div class="pgd">${P.map((p, i) => `<i class="${i === pi ? 'now' : isDone(p.id) ? 'on' : ''}" data-i="${i}">${i + 1}</i>`).join('')}</div>` : '') +
       `<img class="hl g" src="art/crew/gerry/stand.webp" alt=""><img class="hl p" src="art/crew/penny/stand.webp" alt="">` +
@@ -257,17 +365,17 @@ window.Room = (() => {
     // draw your face in a mirror, then build your name from letter tiles
     mirror(t) {
       const old = D[t.id] || {}; let name = old.name || '', ink = !!old.draw;
-      const s = screen(t, t.sub, `<div class="mir"><canvas width="420" height="520"></canvas><u></u></div><div class="side">${dots()}<p class="line">My name is <b class="nm"></b></p><div class="keys">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button>${l}</button>`).join('')}<button class="del">⌫</button></div></div>`);
-      let P; const tool = wireDots(s.a, () => P); P = pad(s.a.querySelector('canvas'), tool.col, () => { ink = true; chk(); }); P.put(old.draw);
+      const s = screen(t, t.sub, studioHTML([{ w: 390, h: 452, round: 1, cls: 'mirp' }], `<p class="line2">My name is <b class="nm"></b></p><div class="keys">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button>${l}</button>`).join('')}<button class="del">⌫</button></div>`));
+      const S = studio(s, { can: () => ink && name.length > 0, onInk: (i, v) => { ink = v; }, hint: 'Draw your face. Then tap the letters of your name!' }); S.put(0, old.draw);
       const nm = s.a.querySelector('.nm'), show = () => { nm.innerHTML = name ? name.split('').map(l => `<span>${l}</span>`).join('') : '…'; };
-      const chk = () => s.ready(ink && name.length > 0);
+      const chk = () => S.sync();
       s.a.querySelectorAll('.keys button').forEach((b, i) => b.addEventListener('click', () => {
         if (b.classList.contains('del')) { name = name.slice(0, -1); K().snd.boing(); }
-        else if (name.length < 10) { name += name ? b.textContent.toLowerCase() : b.textContent; K().snd.ding(i % 12); K().again(b, 'yes'); }
-        show(); chk();
+        else if (name.length < 10) { name += name ? b.textContent.toLowerCase() : b.textContent.toUpperCase(); K().snd.ding(i % 12); K().again(b, 'yes'); }
+        show(); keyCase(s.a, name); chk();
       }));
-      s.line(() => t.line({ name })); s.onSave(() => ({ draw: P.data(), name })); s.onSaid(() => K().again(s.a.querySelector('.mir'), 'yes'));
-      show(); chk();
+      s.line(() => t.line({ name })); s.onSave(() => ({ draw: S.data(0), name })); s.onSaid(() => K().again(s.a.querySelector('.mirp'), 'yes'));
+      show(); keyCase(s.a, name); chk();
     },
     // a friend calls: answer, listen to their lines, then pop the balloon with the right answer
     call(t) {
@@ -294,7 +402,7 @@ window.Room = (() => {
       frs.forEach(b => b.addEventListener('click', () => { K().again(b, 'yes'); say(b.querySelector('span').textContent, b.querySelector('span')); }));
       s.a.querySelectorAll('.it').forEach(it => drag(it, () => frs, g => {
         if (g.dataset.k !== it.dataset.k) { say('Try another friend!'); return false; }
-        it.classList.add('gone'); g.querySelector('.got').append(Object.assign(document.createElement('i'), { textContent: it.textContent })); right(g, 16);
+        it.classList.add('gone'); g.querySelector('.got').append(Object.assign(document.createElement('i'), { innerHTML: it.innerHTML })); right(g, 16);
         if (--left === 0) { s.a.querySelector('.big').classList.add('on'); K().snd.win(); s.ready(); }
         return true;
       }));
@@ -333,13 +441,15 @@ window.Room = (() => {
     // paint a picture (with stamps); some pages also ask to pick one thing
     paint(t) {
       const old = D[t.id] || {}; let like = old.like || '', ink = !!old.draw;
-      const s = screen(t, t.sub, `<div class="pol"><canvas width="420" height="460"></canvas></div><div class="side">${dots(['⭐', '❤️', '🌈', '👑'])}` +
-        (t.likes ? `<p class="line2">${t.lead} <b></b></p><div class="likes">${chipsOf(t.likes, 'lk', [like])}</div>` : `<p class="line2">${t.caption}</p>`) + `</div>`);
-      let P; const tool = wireDots(s.a, () => P); P = pad(s.a.querySelector('canvas'), tool.col, () => { ink = true; chk(); }, tool.stamp); P.put(old.draw);
+      // the paper is wide; only where the worksheet's own frame is a tall book cover or a round medal does the paper take that shape, so the drawing fills its frame in the Speech Book
+      const sp = (t.spots || []).find(x => x.draw), ar = sp ? sp.draw[2] / sp.draw[3] : 1.4, paper = sp && sp.oval ? { w: Math.round(226 * ar) * 2, h: 452, round: 1 } : ar < .7 ? { w: Math.round(226 * ar) * 2, h: 452 } : { w: 630, h: 452 };
+      const s = screen(t, t.sub, studioHTML([paper],
+        t.likes ? `<p class="line2">${t.lead} <b></b></p><div class="likes n${t.likes.length}">${chipsOf(t.likes, 'lk', [like])}</div>` : `<p class="line2">${t.caption}</p>`, t.likes ? null : ['my picture']));
       const ls = [...s.a.querySelectorAll('.lk')], out = s.a.querySelector('.line2 b');
-      const chk = () => { ls.forEach(b => b.classList.toggle('on', b.dataset.w === like)); if (out) out.textContent = like ? like + '.' : '…'; s.ready(ink && (!t.likes || !!like)); };
+      const S = studio(s, { can: () => ink && (!t.likes || !!like), onInk: (i, v) => { ink = v; }, hint: t.likes ? 'Draw your picture. Then pick one!' : 'Draw your picture first!' });
+      const chk = () => { ls.forEach(b => b.classList.toggle('on', b.dataset.w === like)); if (out) out.textContent = like ? like + '.' : '…'; S.sync(); };
       ls.forEach(b => b.addEventListener('click', () => { like = b.dataset.w; right(b, 14); say(t.say(like)); chk(); }));
-      s.line(() => t.line({ like })); s.onSave(() => ({ draw: P.data(), like })); chk();
+      S.put(0, old.draw); s.line(() => t.line({ like })); s.onSave(() => ({ draw: S.data(0), like })); chk();
     },
     // interview a friend: ask each question, listen, then tap what they said
     ask(t) {
@@ -356,6 +466,141 @@ window.Room = (() => {
         }));
       }));
       s.line(() => t.line({}));
+    },
+    // ---- worksheet week 1 pages 03-06 (3 Dec): name card, label the face, pick one, two drawings ----
+    // 03 My name: write the name on the HELLO card with the letter tiles, then pop the balloon that says how many letters it has
+    namecard(t) {
+      const old = D[t.id] || {}; let name = old.name || (D.mirror || {}).name || '';
+      const s = screen(t, t.sub, `<div class="ncard"><b>HELLO</b><small>my name is</small><div class="ncn"></div></div><div class="side"><div class="keys">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button>${l}</button>`).join('')}<button class="del">⌫</button></div><div class="pop ncount"><b>How many letters? Pop it!</b><div class="bal"></div></div></div>`);
+      const nm = s.a.querySelector('.ncn'), pop = s.a.querySelector('.ncount'), bal = pop.querySelector('.bal');
+      const show = () => {
+        nm.innerHTML = name ? name.split('').map(l => `<span>${l}</span>`).join('') : '…'; s.ready(false); pop.classList.toggle('on', name.length > 0);
+        const n = name.length, lo = Math.max(1, n - 1), opts = [lo, lo + 1, lo + 2];
+        bal.innerHTML = opts.map((v, i) => `<button data-v="${v}" style="--h:${[205, 8, 130][i]}"><i>${v}</i></button>`).join('');
+        bal.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          if (+b.dataset.v !== name.length) return wrong(b);
+          const o = at(b); K().snd.poof(); K().burst(o.x, o.y, 34, 420); b.classList.add('popped'); cheer(); s.ready();
+        }));
+      };
+      s.a.querySelectorAll('.keys button').forEach((b, i) => b.addEventListener('click', () => {
+        if (b.classList.contains('del')) { name = name.slice(0, -1); K().snd.boing(); }
+        else if (name.length < 10) { name += name ? b.textContent.toLowerCase() : b.textContent.toUpperCase(); K().snd.ding(i % 12); K().again(b, 'yes'); }
+        show(); keyCase(s.a, name);
+      }));
+      s.line(() => t.line({ name })); s.onSave(() => ({ name, n: name.length })); show(); keyCase(s.a, name);
+    },
+    // 04 My face: drag each word to its dot on the face (t.marks = [word, left %, top %] on the picture)
+    label(t) {
+      const mix = t.marks.map(m => m[0]).sort((a, b) => (a.charCodeAt(1) * 7 + a.length) % 5 - (b.charCodeAt(1) * 7 + b.length) % 5);
+      const s = screen(t, t.sub, `<div class="lbf"><img src="${t.img}" alt="">${t.marks.map(([w, x, y]) => `<i class="ldot" data-w="${w}" style="left:${x}%;top:${y}%"></i>`).join('')}</div>` +
+        `<div class="lbw">${mix.map((w, i) => `<b class="lchip" data-w="${w}" style="--d:${i * -.4}s">${w}</b>`).join('')}</div>`);
+      const dots2 = [...s.a.querySelectorAll('.ldot')]; let left = dots2.length;
+      s.a.querySelectorAll('.lchip').forEach(ch => ch.addEventListener('pointerdown', () => name(ch.dataset.w)));
+      s.a.querySelectorAll('.lchip').forEach(ch => drag(ch, () => dots2.filter(d => !d.classList.contains('got')), d => {
+        if (d.dataset.w !== ch.dataset.w) return false;
+        d.classList.add('got'); d.textContent = ch.dataset.w; ch.classList.add('gone'); right(d, 14);
+        if (--left === 0) { K().snd.win(); s.ready(); }
+        return true;
+      }));
+      s.line(() => t.line({}));
+    },
+    // 05 My hair: pick the one that is like you (nothing is wrong); t.opts = [key, label, picture]
+    choose(t) {
+      let pick = (D[t.id] || {}).pick || '';
+      const s = screen(t, t.sub, `<div class="ch3${t.opts.length > 3 ? ' many n' + t.opts.length : ''}">${t.opts.map(([k, label, img], i) => `<button class="chc" data-k="${k}" style="--d:${i * -.5}s"><img src="${img}" alt=""><span>${label}</span></button>`).join('')}</div><p class="line2">${t.lead} <b></b>${t.tail ? ' ' + t.tail : ''}</p>`);
+      s.body.classList.add('three');
+      const bs = [...s.a.querySelectorAll('.chc')], out = s.a.querySelector('.line2 b');
+      const draw = () => { bs.forEach(b => b.classList.toggle('on', b.dataset.k === pick)); out.textContent = (pick || '…') + (t.tail ? '' : '.'); s.ready(!!pick); };
+      bs.forEach(b => b.addEventListener('click', () => { name(b.querySelector('span').textContent); if (t.ans && b.dataset.k !== t.ans) return wrong(b); pick = b.dataset.k; right(b, 16); draw(); }));
+      s.line(() => t.line({ pick })); s.onSave(() => ({ pick })); draw();
+    },
+    // 06 I am growing!: two drawings side by side (saved as draw and draw2); the colours work on the one touched last
+    draw2(t) {
+      const old = D[t.id] || {}, ink = [!!old.draw, !!old.draw2]; let cur = 0;
+      const s = screen(t, t.sub, studioHTML(t.labels.map(l => ({ w: 305, h: 452, label: l })), `<p class="line2">${t.line({})}</p>`, t.labels));
+      const S = studio(s, { can: () => ink[0] && ink[1], onInk: (i, v) => { ink[i] = v; }, onTouch: (i, fresh) => { if (fresh) name(t.labels[i]); }, hint: 'Draw both pictures first!' });
+      S.put(0, old.draw); S.put(1, old.draw2);
+      s.line(() => t.line({})); s.onSave(() => ({ draw: S.data(0), draw2: S.data(1) })); S.sync();
+    },
+    // ---- worksheet weeks 2-4 (3 Dec): match, several drawings, ticks, the feelings week, yes / no, put in order, the clock, colour the stars ----
+    // match: drag each picture at the top onto the one it goes with (t.tops, t.bots = [key, label, picture]; t.pairs = { top key: bottom key })
+    match(t) {
+      const cell = ([k, label, img], cls) => `<div class="mtc ${cls}" data-k="${k}"><img src="${img}" alt=""><span>${label}</span></div>`;
+      const s = screen(t, t.sub, `<div class="mt${t.tall ? ' tall' : ''}"><div class="mtr">${t.tops.map(x => cell(x, 'top')).join('')}</div><div class="mtr">${t.bots.map(x => cell(x, 'bot')).join('')}</div></div>`);
+      const bots = [...s.a.querySelectorAll('.mtc.bot')]; let left = t.tops.length; const lab = el => el.querySelector('span').textContent;
+      s.a.querySelectorAll('.mtc').forEach(el => el.addEventListener('pointerdown', () => name(lab(el))));
+      s.a.querySelectorAll('.mtc.top').forEach((el, i) => drag(el, () => bots, b => {
+        if (t.pairs[el.dataset.k] !== b.dataset.k) return false;
+        el.style.translate = ''; el.classList.add('gone', 'm' + i); b.classList.add('m' + i); right(b, 14);   // the pair wears the same colour
+        if (--left === 0) { K().snd.win(); s.ready(); }
+        return true;
+      }));
+      s.line(() => t.line({}));
+    },
+    // draws: one small drawing for each word (t.frames = the words); saved as draw, draw2, draw3 ...
+    draws(t) {
+      const old = D[t.id] || {}, key = i => i ? 'draw' + (i + 1) : 'draw', ink = t.frames.map((_, i) => !!old[key(i)]); let cur = 0;
+      const s = screen(t, t.sub, studioHTML(t.frames.map(f => ({ w: 212, h: 212, label: f, round: 1 })), `<p class="line2">${t.line({})}</p>`, t.frames));
+      const S = studio(s, { can: () => ink.every(Boolean), onInk: (i, v) => { ink[i] = v; }, onTouch: (i, fresh) => { if (fresh) name(t.frames[i]); }, hint: 'Draw all the pictures first!' });
+      t.frames.forEach((_, i) => S.put(i, old[key(i)]));
+      s.line(() => t.line({})); s.onSave(() => Object.fromEntries(t.frames.map((_, i) => [key(i), S.data(i)]))); S.sync();
+    },
+    // ticks: tick the good ones; a bad one shakes (t.items = [picture letter, words, good?])
+    ticks(t) {
+      const s = screen(t, t.sub, `<div class="tk">${t.items.map(([e, w], i) => `<button class="tkr" data-i="${i}"><i>${e}</i><span>${w}</span><u></u></button>`).join('')}</div>`);
+      const need = t.items.filter(x => x[2]).length; let n = 0;
+      s.a.querySelectorAll('.tkr').forEach(b => b.addEventListener('click', () => {
+        name(t.items[+b.dataset.i][1]); if (b.classList.contains('on')) return;
+        if (!t.items[+b.dataset.i][2]) return wrong(b);
+        b.classList.add('on'); right(b, 14); if (++n === need) { K().snd.win(); s.ready(); }
+      }));
+      s.line(() => t.line({}));
+    },
+    // week5: pick a feeling face for each school day (t.faces = [key, picture]); saved as days = five keys
+    week5(t) {
+      const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], days = ((D[t.id] || {}).days || []).slice();
+      const s = screen(t, t.sub, `<div class="wk5">${DAYS.map((d, i) => `<div class="wkr" data-i="${i}"><b>${d}</b>${t.faces.map(([k, img]) => `<button data-k="${k}"><img src="${img}" alt=""></button>`).join('')}</div>`).join('')}</div>`);
+      const draw = () => { s.a.querySelectorAll('.wkr').forEach((r, i) => r.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === days[i]))); s.ready(DAYS.every((_, i) => days[i])); };
+      s.a.querySelectorAll('.wkr button').forEach(b => b.addEventListener('click', () => { const i = +b.parentElement.dataset.i; name(b.dataset.k); days[i] = b.dataset.k; K().snd.ding(i * 2); K().again(b, 'yes'); draw(); }));
+      s.line(() => t.line({ days })); s.onSave(() => ({ days })); draw();
+    },
+    // yesno: can you? yes or no for each one, nothing is wrong (t.items = [picture letter, sentence, word]); saved as ans = { word: true / false } and yes = the yes words
+    yesno(t) {
+      const ans = Object.assign({}, (D[t.id] || {}).ans), yes = () => t.items.map(x => x[2]).filter(k => ans[k]);
+      const s = screen(t, t.sub, `<div class="yn">${t.items.map(([e, w, k]) => `<div class="ynr" data-k="${k}"><i>${e}</i><span>${w}</span><button data-v="1">yes</button><button data-v="0">no</button></div>`).join('')}</div>`);
+      const draw = () => { s.a.querySelectorAll('.ynr').forEach(r => r.querySelectorAll('button').forEach(b => b.classList.toggle('on', ans[r.dataset.k] === (b.dataset.v === '1')))); s.ready(t.items.every(x => x[2] in ans)); };
+      s.a.querySelectorAll('.ynr button').forEach(b => b.addEventListener('click', () => { name(b.parentElement.querySelector('span').textContent); ans[b.parentElement.dataset.k] = b.dataset.v === '1'; K().snd.pop(); K().again(b, 'yes'); draw(); }));
+      s.line(() => t.line({ yes: yes() })); s.onSave(() => ({ ans, yes: yes() })); draw();
+    },
+    // order: tap the pictures in the order they happen (t.cards = [key, picture, its place 1..n])
+    order(t) {
+      const s = screen(t, t.sub, `<div class="ord">${t.cards.map(([k, img]) => `<button class="orc" data-k="${k}"><img src="${img}" alt=""><b></b></button>`).join('')}</div>`);
+      let n = 0;
+      s.a.querySelectorAll('.orc').forEach(b => b.addEventListener('click', () => {
+        name(t.cards.find(x => x[0] === b.dataset.k)[3]); if (b.classList.contains('on')) return;
+        if (t.cards.find(x => x[0] === b.dataset.k)[2] !== n + 1) return wrong(b);
+        n++; b.classList.add('on'); b.querySelector('b').textContent = n; right(b, 14); if (n === t.cards.length) { K().snd.win(); s.ready(); }
+      }));
+      s.line(() => t.line({}));
+    },
+    // clock: choose the time; the clock's short hand moves to it (t.hours = [6, 7, 8]); saved as hour. The clock is drawn here (a clock may be).
+    clock(t) {
+      let hour = (D[t.id] || {}).hour || 0; const WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+      const nums = WORD.slice(1).map((_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${(150 + Math.sin(a) * 108).toFixed(1)}" y="${(161 - Math.cos(a) * 108).toFixed(1)}">${i + 1}</text>`; }).join('');
+      const s = screen(t, t.sub, `<svg class="clk" viewBox="0 0 300 300"><circle class="rim" cx="150" cy="150" r="138"/>${nums}<line class="mh" x1="150" y1="150" x2="150" y2="46"/><line class="hh" x1="150" y1="150" x2="150" y2="82"/><circle class="pin" cx="150" cy="150" r="9"/></svg>` +
+        `<div class="side"><div class="clb">${t.hours.map(h => `<button data-h="${h}">${h} o'clock</button>`).join('')}</div><p class="line2">${t.lead} <b></b></p></div>`);
+      const hh = s.a.querySelector('.hh'), out = s.a.querySelector('.line2 b'), bs = [...s.a.querySelectorAll('.clb button')];
+      const draw = () => { hh.style.transform = `rotate(${hour * 30}deg)`; bs.forEach(b => b.classList.toggle('on', +b.dataset.h === hour)); out.textContent = hour ? WORD[hour] + " o'clock." : '…'; s.ready(!!hour); };
+      bs.forEach(b => b.addEventListener('click', () => { hour = +b.dataset.h; name(WORD[hour] + " o'clock"); right(b, 14); draw(); }));
+      s.line(() => t.line({ hour, word: WORD[hour] })); s.onSave(() => ({ hour, word: WORD[hour] })); draw();
+    },
+    // stars4: colour a star for each thing you can say (t.items = [picture letter, sentence]); saved as got = which ones
+    stars4(t) {
+      let got = ((D[t.id] || {}).got || []).slice();
+      const s = screen(t, t.sub, `<div class="s4">${t.items.map(([e, w], i) => `<button class="s4r" data-i="${i}"><i>${e}</i><span>${w}</span><u>★</u></button>`).join('')}</div>`);
+      const draw = () => { s.a.querySelectorAll('.s4r').forEach((b, i) => b.classList.toggle('on', got.includes(i))); s.ready(got.length > 0); };
+      s.a.querySelectorAll('.s4r').forEach((b, i) => b.addEventListener('click', () => { name(t.items[i][1]); if (got.includes(i)) { got = got.filter(x => x !== i); K().snd.boing(); } else { got.push(i); right(b, 14); } draw(); }));
+      s.line(() => t.line({})); s.onSave(() => ({ got })); draw();
     },
     // MY BOOK: the online version of the whole worksheet. One page per activity: the child's work, their sentence,
     // and their own recording ("Hear me!"). "Hear my whole book" plays every page in turn and finishes the place.
@@ -404,8 +649,13 @@ window.Room = (() => {
         // (spots are in the page's own pixels, 905 x 1280; the .sheet box is scaled down to the book page)
         $('.pg.l').classList.toggle('sheeted', !!p.page);
         $('.pg.l .sheet').innerHTML = !p.page ? '' : `<img class="pgimg" src="${p.page}" alt="">` + (p.spots || []).map(sp => {
-          if (sp.draw) { const [x, y, w, h] = sp.draw; return v.draw ? `<img class="mine" src="${v.draw}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${sp.oval ? 'clip-path:ellipse(50% 50%);' : ''}${sp.rot ? `rotate:${sp.rot}deg;` : ''}">` : ''; }
-          if (sp.text) { const tx = sp.text(v) || ''; return tx ? `<div class="ink" style="left:${sp.at[0]}px;top:${sp.at[1]}px;font-size:${sp.size}px;${sp.rot ? `rotate:${sp.rot}deg;` : ''}">${String(tx).replace(/</g, '&lt;')}</div>` : ''; }
+          if (sp.draw) { const [x, y, w, h] = sp.draw, dsrc = v[sp.key || 'draw']; return dsrc ? `<img class="mine" src="${dsrc}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${sp.oval ? 'clip-path:ellipse(50% 50%);' : ''}${sp.rot ? `rotate:${sp.rot}deg;` : ''}">` : ''; }
+          if (sp.link) { const [x1, y1, x2, y2] = sp.link; return v.ok ? `<div class="lnk" style="left:${x1}px;top:${y1}px;width:${Math.hypot(x2 - x1, y2 - y1)}px;rotate:${Math.atan2(y2 - y1, x2 - x1)}rad"></div>` : ''; }
+          if (sp.pics) return (sp.pics(v) || []).map(([src, x, y, w]) => `<img class="mine" src="${src}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px">`).join('');
+          if (sp.links) return v.ok ? (sp.links(v) || []).map(([x1, y1, x2, y2]) => `<div class="lnk" style="left:${x1}px;top:${y1}px;width:${Math.hypot(x2 - x1, y2 - y1)}px;rotate:${Math.atan2(y2 - y1, x2 - x1)}rad"></div>`).join('') : '';
+          if (sp.marks) return v.ok ? (sp.marks(v) || []).map(([tx, x, y, size, col]) => `<div class="ink" style="left:${x}px;top:${y}px;font-size:${size}px;${col ? 'color:' + col + ';' : ''}">${tx}</div>`).join('') : '';
+          if (sp.rings) return v.ok ? (sp.rings(v) || []).map(([x, y, r]) => `<div class="ring" style="left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px"></div>`).join('') : '';
+          if (sp.text) { const tx = sp.text(v) || ''; return tx ? `<div class="ink" style="left:${sp.at[0]}px;top:${sp.at[1]}px;font-size:${sp.size}px;${sp.w ? `width:${sp.w}px;text-align:center;` : ''}${sp.rot ? `rotate:${sp.rot}deg;` : ''}">${String(tx).replace(/</g, '&lt;')}</div>` : ''; }
           if (sp.ring) { const R0 = typeof sp.ring === 'function' ? sp.ring(v) : sp.ring; if (!R0) return ''; const [x, y, r] = R0; return v.ok ? `<div class="ring" style="left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px"></div>` : ''; }
           return ''; }).join('');
         $('.pg.l .ft').textContent = `START PBL · ${ctx.month} · WEEK ${p.wk || ctx.week} · ${String(pno(n)).padStart(2, '0')}`;
@@ -559,6 +809,23 @@ window.Room = (() => {
   // ---------- the rooms (data) ----------
   const pic = d => d ? `<img src="${d}" alt="">` : '<em>?</em>';
   const g = (D, id) => D[id] || {};
+  // WAITING FOR WEEK 3 (worksheet 18, 19, 20): they were in week 1 until 3 Dec, when week 1 was rebuilt to follow the worksheet's own eight pages
+  const WEEK3_PARKED = () => [
+        { id: 'frames', zone: [.272, .133, .168, .16], title: 'Sam and Lily', col: '#f6a58f', type: 'sort', sub: 'Sam likes music. Lily likes animals. Drag each thing to the right friend!', big: 'We are different!',
+          targets: [{ img: 'art/ws/sam.png', text: 'Sam likes music.' }, { img: 'art/ws/lily.png', text: 'Lily likes animals.' }], items: [[IC('guitar'), 0], [IC('puppy'), 1], [IC('drum'), 0], [IC('cat'), 1], [IC('mic'), 0], [IC('rabbit'), 1]], line: () => 'We are different.',
+          page: 'art/pages/1/18.webp', pageCol: '#ffd23f', spots: [{ ring: [667, 965, 46] }] },   // BORROWED from worksheet week 3 · 18 (user, 25 Nov: keep the six activities for the demo): Lily's box is marked
+        { id: 'board', zone: [.457, .207, .228, .218], title: 'Words about me', col: '#4fae62', type: 'mind', sub: 'Catch the words that are true for you. Two or more!', centre: 'ME',
+          words: [['😊', 'happy'], ['❤️', 'kind'], ['📏', 'tall'], ['📖', 'reading'], ['✏️', 'drawing'], ['🎵', 'singing']], say: w => `I am ${w}.`, line: v => `I am ${v.words.slice(0, 2).join(' and ')}.`,
+          page: 'art/pages/1/19.webp', pageCol: '#6fb1e4', spots: [{ ring: v => (v.words || []).includes('kind') ? [196, 455, 104] : null }, { text: v => (v.words || []).slice(0, 2).join(' and ') + '.', at: [262, 1136], size: 46 }] },   // BORROWED from week 3 · 19 "What am I like?": only "kind" is on both, so only it is circled; the words go on the line
+        { id: 'shelf', zone: [.26, .335, .186, .255], title: 'What am I good at?', col: '#b9a5e6', type: 'toys', sub: 'Tap a toy to see its trick. Take the ones you are good at!', lead: 'I am good at',
+          items: [['✏️', 'drawing', 'scrib'], ['🎵', 'singing', 'sing'], ['👟', 'running', 'run'], ['📖', 'reading', 'flip'], ['🧱', 'building', 'stack'], ['❤️', 'helping', 'beat']], say: w => `I am good at ${w}.`, line: v => `I am good at ${v.good[0] || '…'}.`,
+          page: 'art/pages/1/20.webp', pageCol: '#b9a5e6', spots: [{ ring: v => ({ drawing: [196, 522, 104], singing: [452, 522, 104], running: [709, 522, 104], reading: [196, 870, 104], building: [452, 870, 104] })[(v.good || [])[0]] || null },
+            { text: v => (v.good || [])[0] ? v.good[0] + '.' : '', at: [585, 1136], size: 46 }] },   // BORROWED from week 3 · 20: the first thing they chose is circled and written
+  ];
+  // SMALL PICTURES INSTEAD OF EMOJI (user, 3 Dec: "change them to chatgpt vector style so it would look better"). Island 1's items are flat
+  // vector pictures: most are cut from the worksheet pages themselves (so they match the book), a few the worksheet does not have were
+  // drawn in the same style in the GPFIS ChatGPT chat (ear, hand, guitar, drum, microphone, puppy, cat, rabbit). All in art/ws/ic-*.png.
+  const IC = n => `<img class="ic" src="art/ws/ic-${n}.png" alt="">`, FEEL = n => `<img class="ic" src="art/ws/feel-${n}.png" alt="">`, JOB = n => `<img class="ic tall" src="art/ws/job-${n}.png" alt="">`;
   const ROOMS = {
     // Island 1 · place 1 · ME (ME, YOU & WE week 1): the house
     '1-1': {
@@ -570,18 +837,21 @@ window.Room = (() => {
         { id: 'tablet', zone: [.152, .45, .105, .15], title: 'Hello! I am Emma.', col: '#ffd23f', type: 'call', sub: 'Emma is calling you! Answer the call.', who: 'Emma', kid: 'art/ws/emma.png',
           lines: ['Hello! I am Emma.', 'I am eight.', 'I like drawing.', 'I like soccer.', 'I am friendly.'], ask: 'How old is Emma? Pop the balloon!', opts: [6, 7, 8], ans: 8, line: () => 'Emma is eight.',
           page: 'art/pages/1/02.webp', pageCol: '#ffd23f', spots: [{ ring: [636, 902, 62] }] },   // worksheet week 1 · 02: the 8 is circled
-        { id: 'frames', zone: [.272, .133, .168, .16], title: 'Sam and Lily', col: '#f6a58f', type: 'sort', sub: 'Sam likes music. Lily likes animals. Drag each thing to the right friend!', big: 'We are different!',
-          targets: [{ img: 'art/ws/sam.png', text: 'Sam likes music.' }, { img: 'art/ws/lily.png', text: 'Lily likes animals.' }], items: [['🎸', 0], ['🐶', 1], ['🥁', 0], ['🐱', 1], ['🎤', 0], ['🐰', 1]], line: () => 'We are different.',
-          page: 'art/pages/1/18.webp', pageCol: '#ffd23f', spots: [{ ring: [667, 965, 46] }] },   // BORROWED from worksheet week 3 · 18 (user, 25 Nov: keep the six activities for the demo): Lily's box is marked
-        { id: 'board', zone: [.457, .207, .228, .218], title: 'Words about me', col: '#4fae62', type: 'mind', sub: 'Catch the words that are true for you. Two or more!', centre: 'ME',
-          words: [['😊', 'happy'], ['❤️', 'kind'], ['📏', 'tall'], ['📖', 'reading'], ['✏️', 'drawing'], ['🎵', 'singing']], say: w => `I am ${w}.`, line: v => `I am ${v.words.slice(0, 2).join(' and ')}.`,
-          page: 'art/pages/1/19.webp', pageCol: '#6fb1e4', spots: [{ ring: v => (v.words || []).includes('kind') ? [196, 455, 104] : null }, { text: v => (v.words || []).slice(0, 2).join(' and ') + '.', at: [262, 1136], size: 46 }] },   // BORROWED from week 3 · 19 "What am I like?": only "kind" is on both, so only it is circled; the words go on the line
-        { id: 'shelf', zone: [.26, .335, .186, .255], title: 'What am I good at?', col: '#b9a5e6', type: 'toys', sub: 'Tap a toy to see its trick. Take the ones you are good at!', lead: 'I am good at',
-          items: [['✏️', 'drawing', 'scrib'], ['🎵', 'singing', 'sing'], ['👟', 'running', 'run'], ['📖', 'reading', 'flip'], ['🧱', 'building', 'stack'], ['❤️', 'helping', 'beat']], say: w => `I am good at ${w}.`, line: v => `I am good at ${v.good[0] || '…'}.`,
-          page: 'art/pages/1/20.webp', pageCol: '#b9a5e6', spots: [{ ring: v => ({ drawing: [196, 522, 104], singing: [452, 522, 104], running: [709, 522, 104], reading: [196, 870, 104], building: [452, 870, 104] })[(v.good || [])[0]] || null },
-            { text: v => (v.good || [])[0] ? v.good[0] + '.' : '', at: [585, 1136], size: 46 }] },   // BORROWED from week 3 · 20: the first thing they chose is circled and written
+        { id: 'name', zone: [0, 0, .1, .1], title: 'My name', col: '#f5b3a2', type: 'namecard', sub: 'Write your name on the card. Then count the letters!', line: v => `My name is ${v.name}.`,
+          page: 'art/pages/1/03.webp', pageCol: '#f5b3a2', spots: [{ text: v => v.name, at: [97, 500], w: 711, size: 112 }, { ring: v => { const n = (v.name || '').length; return n >= 3 && n <= 8 ? [[169, 284, 395, 507, 618, 733][n - 3], 914, 56] : null; } }, { text: v => v.name ? v.name + '.' : '', at: [498, 1132], size: 58 }] },   // worksheet week 1 · 03: the name on the card, the number of letters ringed
+        { id: 'face', zone: [0, 0, .1, .1], title: 'My face', col: '#4da862', type: 'label', sub: 'Drag each word to the right place on the face.', img: 'art/ws/face-boy.png',
+          marks: [['hair', 47.9, 10.5], ['eyes', 34.7, 44.6], ['nose', 51.3, 48.8], ['ears', 92.9, 48.8], ['mouth', 51.3, 60.4]], line: () => 'I have two eyes.',
+          page: 'art/pages/1/04.webp', pageCol: '#4da862', spots: [{ link: [203, 335, 440, 360] }, { link: [203, 608, 371, 620] }, { link: [219, 883, 460, 740] }, { link: [701, 502, 674, 652] }, { link: [701, 762, 460, 652] }] },   // 04: the five lines are drawn
+        { id: 'hair', zone: [0, 0, .1, .1], title: 'My hair', col: '#b9a3e3', type: 'choose', sub: 'Which one is like you? Tap it.', lead: 'I have', tail: 'hair.',
+          opts: [['long', 'long hair', 'art/ws/hair-girl-long.png'], ['short', 'short hair', 'art/ws/hair-boy-short.png'], ['curly', 'curly hair', 'art/ws/hair-girl-curly.png']], line: v => `I have ${v.pick || '…'} hair.`,
+          page: 'art/pages/1/05.webp', pageCol: '#b9a3e3', spots: [{ ring: v => ({ long: [196, 845, 48], short: [452, 845, 48], curly: [709, 845, 48] })[v.pick] || null }, { text: v => v.pick ? v.pick + ' hair.' : '', at: [322, 1136], size: 46 }] },   // 05: their box is ringed, the words go on the line
+        { id: 'grow', zone: [0, 0, .1, .1], title: 'I am growing!', col: '#e9492f', type: 'draw2', sub: 'Draw you as a baby. Then draw you now!', labels: ['me as a baby', 'me now'], line: () => 'I am growing!',
+          page: 'art/pages/1/06.webp', pageCol: '#e9492f', spots: [{ draw: [84, 350, 332, 610] }, { draw: [488, 350, 332, 610], key: 'draw2' }] },   // 06: the two drawings go in the two frames
+        { id: 'words', zone: [0, 0, .1, .1], title: 'Words about my face', col: '#1f8a8a', type: 'mind', sub: 'Catch the words about your face. Two or more!', centre: 'ME',
+          words: [[IC('eyes'), 'eyes'], [IC('nose'), 'nose'], [IC('mouth'), 'mouth'], [IC('ear'), 'ears'], [IC('comb'), 'hair'], [IC('hand'), 'hands']], say: w => w, line: () => 'This is me.',
+          page: 'art/pages/1/07.webp', pageCol: '#1f8a8a', spots: [{ rings: v => (v.words || []).map(w => ({ eyes: [452, 446, 104], nose: [694, 567, 104], mouth: [694, 811, 104], ears: [452, 947, 104], hair: [205, 811, 104], hands: [205, 567, 104] })[w]).filter(Boolean) }] },   // 07: the words they caught are ringed
         { id: 'easel', zone: [.676, .266, .102, .35], title: 'This is me!', col: '#e8492e', type: 'paint', sub: 'Paint yourself. Add stamps! Then pick what you like.', lead: 'I like',
-          likes: [['✏️', 'drawing'], ['⚽', 'soccer'], ['🎵', 'music'], ['🐶', 'animals'], ['📖', 'books'], ['🧱', 'blocks']], say: w => `I like ${w}.`, line: v => `I like ${v.like}.`,
+          likes: [[IC('drawing'), 'drawing'], [IC('soccer'), 'soccer'], [IC('music'), 'music'], [IC('dogs'), 'animals'], [IC('books'), 'books'], [IC('building'), 'blocks']], say: w => `I like ${w}.`, line: v => `I like ${v.like}.`,
           page: 'art/pages/1/08.webp', pageCol: '#f277a8', spots: [{ draw: [196, 318, 512, 610], rot: -3 }, { text: v => v.like ? `I like ${v.like}.` : '', at: [300, 958], size: 40, rot: -3 }] },   // worksheet week 1 · 08: the drawing goes in the photo, their words under it
         { id: 'book', zone: [.455, .446, .203, .17], title: 'My book about me', col: '#ff8f6b', type: 'book', sub: 'Your own book! Turn the pages.', line: () => 'This is my book about me.' },
         { id: 'stage', zone: [.777, .128, .223, .51], title: 'Hello, everyone!', col: '#27a7a0', type: 'stage', sub: 'Speech Time! Open the curtain and tell everyone who you are.' }
@@ -595,6 +865,97 @@ window.Room = (() => {
           { say: L[3], html: `<em>${(g(D, 'shelf').good || []).map(w => emo(T('shelf'), w)).join(' ')}</em><span>${L[3]}</span>` },
           { say: L[4], html: `${pic(e.draw)}<span>${L[4]} ${emo(T('easel'), e.like)}</span>` }];
       }
+    },
+    // Island 1 · place 2 · MY FEELINGS (worksheet week 2, pages 09-16). No demo child for weeks 2-4 (user, 3 Dec).
+    '1-2': {
+      art: 'art/room-house.jpg', tv: [.483, .01, .166, .18], key: 'How do I feel?',
+      things: [
+        { id: 'feel', zone: [0, 0, .1, .1], title: 'How do I feel?', col: '#ffd23f', type: 'choose', sub: 'How do you feel today? Tap the face.', lead: 'I feel',
+          opts: [['happy', 'happy', 'art/ws/feel-happy.png'], ['sad', 'sad', 'art/ws/feel-sad.png'], ['angry', 'angry', 'art/ws/feel-angry.png'], ['scared', 'scared', 'art/ws/feel-scared.png'], ['surprised', 'surprised', 'art/ws/feel-surprised.png'], ['tired', 'tired', 'art/ws/feel-tired.png']], line: v => `I feel ${v.pick || '…'}.`,
+          page: 'art/pages/1/09.webp', pageCol: '#ffd23f', spots: [{ ring: v => ({ happy: [196, 445, 106], sad: [452, 445, 106], angry: [709, 445, 106], scared: [196, 843, 106], surprised: [452, 843, 106], tired: [709, 843, 106] })[v.pick] || null }, { text: v => v.pick ? v.pick + '.' : '', at: [300, 1128], size: 46 }] },
+        { id: 'they', zone: [0, 0, .1, .1], title: 'How do they feel?', col: '#6fb1e4', type: 'match', sub: 'Drag each picture to the face that fits.',
+          tops: [['present', 'a present', 'art/ws/thing-present.png'], ['icecream', 'ice cream', 'art/ws/thing-icecream.png'], ['storm', 'a storm', 'art/ws/thing-storm.png'], ['bedtime', 'bedtime', 'art/ws/thing-bedtime.png']],
+          bots: [['scared', 'scared', 'art/ws/feel-scared.png'], ['happy', 'happy', 'art/ws/feel-happy.png'], ['tired', 'tired', 'art/ws/feel-tired.png'], ['sad', 'sad', 'art/ws/feel-sad.png']], pairs: { present: 'happy', icecream: 'sad', storm: 'scared', bedtime: 'tired' }, line: () => 'I feel happy.',
+          page: 'art/pages/1/10.webp', pageCol: '#6fb1e4', spots: [{ link: [162, 556, 356, 840] }, { link: [356, 556, 740, 840] }, { link: [548, 556, 162, 840] }, { link: [740, 556, 548, 840] }] },
+        { id: 'faces', zone: [0, 0, .1, .1], title: 'Draw the faces', col: '#f6b3a3', type: 'draws', sub: 'Draw a face for each word.', frames: ['happy', 'sad', 'angry', 'surprised'], line: () => 'I am surprised!',
+          page: 'art/pages/1/11.webp', pageCol: '#f6b3a3', spots: [{ draw: [120, 304, 280, 280], oval: 1 }, { draw: [504, 304, 280, 280], oval: 1, key: 'draw2' }, { draw: [120, 700, 280, 280], oval: 1, key: 'draw3' }, { draw: [504, 700, 280, 280], oval: 1, key: 'draw4' }] },
+        { id: 'happywhen', zone: [0, 0, .1, .1], title: 'I am happy when …', col: '#4da863', type: 'paint', sub: 'Draw what makes you happy. Then pick one.', lead: 'I am happy when I',
+          likes: [[IC('play'), 'play'], [IC('cake'), 'eat cake'], [IC('mydog'), 'see my dog']], say: w => `I ${w}.`, line: v => `I am happy when I ${v.like}.`,
+          page: 'art/pages/1/12.webp', pageCol: '#4da863', spots: [{ draw: [82, 410, 484, 540] }, { text: v => v.like ? v.like + '.' : '', at: [96, 1126], size: 40 }] },
+        { id: 'sad', zone: [0, 0, .1, .1], title: 'When I feel sad', col: '#b9a3e3', type: 'ticks', sub: 'What can you do? Tap the good ones.',
+          items: [[IC('say'), 'I talk to Mom.', 1], [IC('hug'), 'I get a hug.', 1], [IC('hit'), 'I hit my friend.', 0], [IC('breathe'), 'I breathe slowly.', 1]], line: () => 'I can talk to Mom.',
+          page: 'art/pages/1/13.webp', pageCol: '#b9a3e3', spots: [{ rings: () => [[788, 456, 48], [788, 596, 48], [788, 884, 48]] }] },
+        { id: 'talk', zone: [0, 0, .1, .1], title: 'Feelings talk', col: '#e3b23c', type: 'ask', sub: 'Ask Penny three questions. Listen, then tap what she said.', who: 'Penny', friend: 'art/penny.png',
+          qs: [{ q: 'Are you okay?', say: 'I am scared.', a: 'scared', opts: [[FEEL('scared'), 'scared'], [FEEL('happy'), 'happy'], [FEEL('tired'), 'tired']] },
+            { q: 'How do you feel now?', say: 'I feel happy!', a: 'happy', opts: [[FEEL('sad'), 'sad'], [FEEL('happy'), 'happy'], [FEEL('angry'), 'angry']] },
+            { q: 'What do you want to do?', say: 'Let’s play!', a: 'play', opts: [[IC('sleep'), 'sleep'], [IC('soccer'), 'play'], [IC('apples'), 'eat']] }], line: () => 'Are you okay?',
+          page: 'art/pages/1/14.webp', pageCol: '#e3b23c' },
+        { id: 'week', zone: [0, 0, .1, .1], title: 'My feelings week', col: '#1f8a8a', type: 'week5', sub: 'How did you feel each day? Tap a face for every day.',
+          faces: [['happy', 'art/ws/feel-happy.png'], ['sad', 'art/ws/feel-sad.png'], ['angry', 'art/ws/feel-angry.png'], ['tired', 'art/ws/feel-tired.png']], line: v => `Today I feel ${v.days[4] || '…'}.`,
+          page: 'art/pages/1/15.webp', pageCol: '#1f8a8a', spots: [{ pics: v => (v.days || []).map((k, i) => k ? ['art/ws/feel-' + k + '.png', 694, [346, 508, 670, 832, 994][i] - 52, 104] : null).filter(Boolean) }, { text: v => (v.days || [])[4] ? v.days[4] + '.' : '', at: [548, 1128], size: 44 }] },
+        { id: 'fbook', zone: [0, 0, .1, .1], title: 'My feelings book', col: '#e8492e', type: 'paint', sub: 'Draw the cover of your feelings book.', caption: 'This is my book.', line: () => 'This is my book.',
+          page: 'art/pages/1/16.webp', pageCol: '#e8492e', spots: [{ draw: [524, 474, 262, 496] }] },
+        { id: 'book', zone: [0, 0, .1, .1], title: 'My Speech Book', col: '#ff8f6b', type: 'book', sub: 'Your own book! Turn the pages.', line: () => 'This is my book.' }
+      ]
+    },
+    // Island 1 · place 3 · I LIKE, I CAN (worksheet week 3, pages 17-24)
+    '1-3': {
+      art: 'art/room-house.jpg', tv: [.483, .01, .166, .18], key: 'What do I like?',
+      things: [
+        { id: 'like', zone: [0, 0, .1, .1], title: 'What do I like?', col: '#f277a8', type: 'toys', sub: 'Tap each one. Take the ones you like!', lead: 'I like',
+          items: [[IC('apples'), 'apples', 'beat'], [IC('soccer'), 'soccer', 'run'], [IC('books'), 'books', 'flip'], [IC('music'), 'music', 'sing'], [IC('dogs'), 'dogs', 'beat'], [IC('icecream'), 'ice cream', 'stack']], say: w => `I like ${w}.`, line: v => `I like ${v.good[0] || '…'}.`,
+          page: 'art/pages/1/17.webp', pageCol: '#f277a8', spots: [{ rings: v => (v.good || []).map(w => ({ apples: [196, 445, 106], soccer: [452, 445, 106], books: [709, 445, 106], music: [196, 843, 106], dogs: [452, 843, 106], 'ice cream': [709, 843, 106] })[w]).filter(Boolean) }, { text: v => (v.good || [])[0] ? v.good[0] + '.' : '', at: [300, 1128], size: 46 }] },
+        WEEK3_PARKED()[0],   // 18 Sam and Lily (built in November)
+        { id: 'amlike', zone: [0, 0, .1, .1], title: 'What am I like?', col: '#6fb1e4', type: 'mind', sub: 'Catch the words about you. Two or more!', centre: 'ME',
+          words: [[IC('kind'), 'kind'], [IC('funny'), 'funny'], [IC('brave'), 'brave'], [IC('friendly'), 'friendly'], [IC('helpful'), 'helpful'], [IC('quiet'), 'quiet']], say: w => `I am ${w}.`, line: v => `I am ${v.words.slice(0, 2).join(' and ')}.`,
+          page: 'art/pages/1/19.webp', pageCol: '#6fb1e4', spots: [{ rings: v => (v.words || []).map(w => ({ kind: [196, 445, 106], funny: [452, 445, 106], brave: [709, 445, 106], friendly: [196, 843, 106], helpful: [452, 843, 106], quiet: [709, 843, 106] })[w]).filter(Boolean) }, { text: v => (v.words || []).length ? v.words.slice(0, 2).join(' and ') + '.' : '', at: [250, 1130], size: 42 }] },
+        { id: 'shelf', zone: [0, 0, .1, .1], title: 'What am I good at?', col: '#b9a3e3', type: 'toys', sub: 'Tap a toy to see its trick. Take the ones you are good at!', lead: 'I am good at',
+          items: [[IC('drawing'), 'drawing', 'scrib'], [IC('singing'), 'singing', 'sing'], [IC('running'), 'running', 'run'], [IC('reading'), 'reading', 'flip'], [IC('building'), 'building', 'stack'], [IC('swimming'), 'swimming', 'beat']], say: w => `I am good at ${w}.`, line: v => `I am good at ${v.good[0] || '…'}.`,
+          page: 'art/pages/1/20.webp', pageCol: '#b9a3e3', spots: [{ rings: v => (v.good || []).map(w => ({ drawing: [196, 515, 106], singing: [452, 515, 106], running: [709, 515, 106], reading: [196, 868, 106], building: [452, 868, 106], swimming: [709, 868, 106] })[w]).filter(Boolean) }, { text: v => (v.good || [])[0] ? v.good[0] + '.' : '', at: [585, 1132], size: 44 }] },
+        { id: 'can', zone: [0, 0, .1, .1], title: 'I can!', col: '#4da863', type: 'yesno', sub: 'Can you? Tap yes or no for each one.',
+          items: [[IC('jump'), 'I can jump.', 'jump'], [IC('swim'), 'I can swim.', 'swim'], [IC('sing'), 'I can sing.', 'sing'], [IC('kick'), 'I can kick a ball.', 'kick a ball']], line: v => `I can ${v.yes[0] || 'try'}.`,
+          page: 'art/pages/1/21.webp', pageCol: '#4da863', spots: [{ rings: v => ['jump', 'swim', 'sing', 'kick a ball'].map((k, i) => k in (v.ans || {}) ? [v.ans[k] ? 655 : 772, [456, 600, 742, 884][i], 50] : null).filter(Boolean) }, { text: v => (v.yes || [])[0] ? v.yes[0] + '.' : '', at: [300, 1128], size: 46 }] },
+        { id: 'cando', zone: [0, 0, .1, .1], title: 'Things I can do', col: '#f6b3a3', type: 'mind', sub: 'Catch the things you can do. Two or more!', centre: 'I CAN',
+          words: [[IC('running'), 'run'], [IC('drawing'), 'draw'], [IC('singing'), 'sing'], [IC('reading'), 'read'], [IC('jump'), 'jump'], [IC('swimming'), 'swim']], say: w => `I can ${w}.`, line: v => `I can ${v.words[0] || 'run'}.`,
+          page: 'art/pages/1/22.webp', pageCol: '#f6b3a3', spots: [{ rings: v => (v.words || []).map(w => ({ run: [452, 370, 104], draw: [725, 500, 104], sing: [725, 770, 104], read: [452, 895, 104], jump: [178, 770, 104], swim: [178, 500, 104] })[w]).filter(Boolean) }] },
+        { id: 'medal', zone: [0, 0, .1, .1], title: 'My star talent', col: '#1f8a8a', type: 'paint', sub: 'Draw what you are good at in your medal.', caption: 'I am a star!', line: () => 'I am a star!',
+          page: 'art/pages/1/23.webp', pageCol: '#1f8a8a', spots: [{ draw: [232, 500, 440, 480], oval: 1 }] },
+        { id: 'guess', zone: [0, 0, .1, .1], title: 'Guess who!', col: '#e3b23c', type: 'choose', sub: 'I have a cap. I like soccer. Who am I? Tap the child.', lead: 'It is', ans: 'Ben',
+          opts: [['Mia', 'Mia', 'art/ws/mia.png'], ['Ben', 'Ben', 'art/ws/ben.png'], ['Lily', 'Lily', 'art/ws/lily.png']], line: () => 'Ben likes soccer.',
+          page: 'art/pages/1/24.webp', pageCol: '#e3b23c', spots: [{ ring: [452, 772, 178] }] },
+        { id: 'book', zone: [0, 0, .1, .1], title: 'My Speech Book', col: '#ff8f6b', type: 'book', sub: 'Your own book! Turn the pages.', line: () => 'This is my book.' }
+      ]
+    },
+    // Island 1 · place 4 · MY DAY AND MY DREAMS (worksheet week 4, pages 25-32)
+    '1-4': {
+      art: 'art/room-house.jpg', tv: [.483, .01, .166, .18], key: 'What is my day like?',
+      things: [
+        { id: 'day', zone: [0, 0, .1, .1], title: 'My day', col: '#e8492e', type: 'order', sub: 'What comes first? Tap the pictures in order: 1, 2, 3, 4.',
+          cards: [['bed', 'art/ws/day-bed.png', 4, 'I go to bed.'], ['wake', 'art/ws/day-wake.png', 1, 'I wake up.'], ['school', 'art/ws/day-school.png', 3, 'I go to school.'], ['breakfast', 'art/ws/day-breakfast.png', 2, 'I eat breakfast.']], line: () => 'I woke up.',
+          page: 'art/pages/1/25.webp', pageCol: '#e8492e', spots: [{ marks: () => [['4', 101, 288, 64], ['1', 495, 288, 64], ['3', 101, 694, 64], ['2', 493, 694, 64]] }] },
+        { id: 'mornight', zone: [0, 0, .1, .1], title: 'Morning or night?', col: '#6fb1e4', type: 'sort', sub: 'Morning or night? Drag each thing to the right one!', big: 'Morning and night!',
+          targets: [{ img: 'art/ws/time-morning.png', text: 'morning' }, { img: 'art/ws/time-night.png', text: 'night' }], items: [[IC('breakfast'), 0], [IC('sleep'), 1], [IC('bus'), 0], [IC('stars'), 1]], line: () => 'I sleep at night.',
+          page: 'art/pages/1/26.webp', pageCol: '#6fb1e4', spots: [{ link: [163, 840, 258, 625] }, { link: [355, 840, 642, 625] }, { link: [548, 840, 258, 625] }, { link: [740, 840, 642, 625] }] },
+        { id: 'wake', zone: [0, 0, .1, .1], title: 'When do I wake up?', col: '#ffd23f', type: 'clock', sub: 'When do you wake up? Tap the time and watch the clock.', hours: [6, 7, 8], lead: 'I woke up at', line: v => `I woke up at ${v.word || '…'} o'clock.`,
+          page: 'art/pages/1/27.webp', pageCol: '#ffd23f', spots: [{ ring: v => ({ 6: [196, 1025, 86], 7: [452, 1025, 86], 8: [709, 1025, 86] })[v.hour] || null }, { links: v => v.hour ? [[452, 630, 452, 440], [452, 630, 452 + Math.sin(v.hour * Math.PI / 6) * 125, 630 - Math.cos(v.hour * Math.PI / 6) * 125]] : [] }, { text: v => v.hour ? v.hour + " o'clock." : '', at: [566, 1132], size: 38 }] },
+        { id: 'want', zone: [0, 0, .1, .1], title: 'What do I want to be?', col: '#4da863', type: 'choose', sub: 'What do you want to be? Tap one.', lead: 'I want to be a',
+          opts: [['doctor', 'doctor', 'art/ws/job-doctor.png'], ['teacher', 'teacher', 'art/ws/job-teacher.png'], ['firefighter', 'firefighter', 'art/ws/job-firefighter.png'], ['designer', 'designer', 'art/ws/job-designer.png']], line: v => `I want to be a ${v.pick || '…'}.`,
+          page: 'art/pages/1/28.webp', pageCol: '#4da863', spots: [{ ring: v => ({ doctor: [162, 918, 48], teacher: [355, 918, 48], firefighter: [548, 918, 48], designer: [740, 918, 48] })[v.pick] || null }, { text: v => v.pick ? v.pick + '.' : '', at: [668, 1142], size: 27 }] },
+        { id: 'uses', zone: [0, 0, .1, .1], title: 'Who uses it?', col: '#b9a3e3', type: 'match', tall: 1, sub: 'Who uses it? Drag each thing to the right worker.',
+          tops: [['hose', 'hose', 'art/ws/tool-hose.png'], ['paint', 'paint', 'art/ws/tool-paint.png'], ['stethoscope', 'stethoscope', 'art/ws/tool-stethoscope.png'], ['book', 'book', 'art/ws/tool-book.png']],
+          bots: [['doctor', 'doctor', 'art/ws/job-doctor.png'], ['teacher', 'teacher', 'art/ws/job-teacher.png'], ['firefighter', 'firefighter', 'art/ws/job-firefighter.png'], ['designer', 'designer', 'art/ws/job-designer.png']],
+          pairs: { hose: 'firefighter', paint: 'designer', stethoscope: 'doctor', book: 'teacher' }, line: () => 'A doctor helps people.',
+          page: 'art/pages/1/29.webp', pageCol: '#b9a3e3', spots: [{ link: [163, 870, 548, 715] }, { link: [355, 870, 740, 715] }, { link: [548, 870, 163, 715] }, { link: [740, 870, 355, 715] }] },
+        { id: 'future', zone: [0, 0, .1, .1], title: 'Me in the future', col: '#f277a8', type: 'paint', sub: 'Draw yourself at your dream job. Then pick the job.', lead: 'I will be a',
+          likes: [[JOB('doctor'), 'doctor'], [JOB('teacher'), 'teacher'], [JOB('firefighter'), 'firefighter'], [JOB('designer'), 'designer']], say: w => `I will be a ${w}.`, line: v => `I will be a ${v.like}.`,
+          page: 'art/pages/1/30.webp', pageCol: '#f277a8', spots: [{ draw: [172, 376, 596, 716], rot: 2 }, { text: v => v.like ? v.like + '.' : '', at: [474, 1122], size: 42 }] },
+        { id: 'mybook', zone: [0, 0, .1, .1], title: 'My book about me', col: '#1f8a8a', type: 'paint', sub: 'Draw the cover of your book about you.', caption: 'This is my book.', line: () => 'This is my book.',
+          page: 'art/pages/1/31.webp', pageCol: '#1f8a8a', spots: [{ draw: [524, 474, 262, 496] }] },
+        { id: 'cantalk', zone: [0, 0, .1, .1], title: 'I can talk about me!', col: '#ffd23f', type: 'stars4', sub: 'Tap a star for each thing you can say.',
+          items: [[IC('myname'), 'I can say my name.'], [IC('myfeel'), 'I can say how I feel.'], [IC('mylike'), 'I can say what I like.'], [IC('mydream'), 'I can say my dream.']], line: () => 'I am special!',
+          page: 'art/pages/1/32.webp', pageCol: '#ffd23f', spots: [{ marks: v => (v.got || []).map(i => ['★', 728, [476, 636, 796, 956][i] - 52, 96, '#ffb400']) }] },
+        { id: 'book', zone: [0, 0, .1, .1], title: 'My Speech Book', col: '#ff8f6b', type: 'book', sub: 'Your own book! Turn the pages.', line: () => 'This is my book.' }
+      ]
     },
     // Island 2 · place 1 · MEET MY FRIENDS (worksheets/start-pbl/pbl-02-my-friends-and-me, week 1, pages 1-8): the treehouse club
     '2-1': {
