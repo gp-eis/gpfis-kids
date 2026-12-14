@@ -290,7 +290,7 @@ window.Room = (() => {
       `<div class="sayit${stage ? ' speech' : ''}"><div class="row"><i>${stage ? 'Speech Time!' : 'Say it!'}</i><p class="words"></p><div class="res"><b class="st"></b><span class="num"></span></div></div><p class="yous"><b>You said:</b><span></span></p>` +
       `<div class="row"><button class="hear" title="Listen">🔊</button><button class="me" title="Press and speak">🎤</button>` +
       `<button class="mine" title="Hear me" disabled>🙋</button><span class="heard"></span><button class="saidit">I said it! ✋</button></div></div><button class="ok">${nextT ? 'Next ➜' : flow ? 'Finish ✓' : 'Done ✓'}</button>`;
-    a.classList.add('on'); delete a.dataset.hinted; Crew.add(a.querySelector('.hl.p'), 'penny', 3); Crew.add(a.querySelector('.hl.g'), 'gerry', 3);
+    a.classList.add('on'); delete a.dataset.hinted; delete a.dataset.micTold; Crew.add(a.querySelector('.hl.p'), 'penny', 3); Crew.add(a.querySelector('.hl.g'), 'gerry', 3);
     const ok = a.querySelector('.ok'), bar = a.querySelector('.sayit'), txt = bar.querySelector('.words'), me = bar.querySelector('.me'), mine = bar.querySelector('.mine');
     const heard = bar.querySelector('.heard'), res = bar.querySelector('.res'), manual = bar.querySelector('.saidit'), yous = bar.querySelector('.yous');
     let bestMiss = [], bestHeard = '';   // from the best try: which words of the sentence were not heard, and what was heard instead (both go into the Speech Book)
@@ -310,14 +310,24 @@ window.Room = (() => {
     let clip = null; mine.addEventListener('click', () => { if (url && !listening) { Crew.hush(); clip = new Audio(url); clip.play(); } });
     manual.addEventListener('click', () => { give(2); tell('Great speaking!'); accept(); });
     me.addEventListener('click', async () => {
-      if (listening) return; listening = true; Crew.mute(true); if (clip) { try { clip.pause(); } catch (e) {} }   // nothing may talk over the child's recording
+      if (listening) return; listening = true; const talking = !!Crew.now(); Crew.mute(true); if (clip) { try { clip.pause(); } catch (e) {} }   // nothing may talk over the child's recording
       me.classList.add('live'); heard.textContent = "I'm listening…"; K().snd.pop();
       txt.querySelectorAll('.w').forEach(w => w.classList.remove('hit', 'miss')); yous.classList.remove('on');   // a new try starts clean: the last try's colours and words go
       const long = line().split(' ').length > 8;
-      const r = await T.listen({ ms: long ? 18000 : 6000, long, onLevel: v => me.style.setProperty('--lv', v), onWords: w => { heard.textContent = w; } });
+      const whole0 = w => { const H = T.words(w), LW0 = T.words(line()); let k0 = 0; for (const x of H) if (x === LW0[k0]) k0++; return k0 === LW0.length; };   // the whole sentence was heard: no need to wait longer
+      const r = await T.listen({ ms: long ? 18000 : 7000, long, wait: talking ? 450 : 0, enough: whole0, onLevel: v => me.style.setProperty('--lv', v), onWords: w => { heard.textContent = w; } });
       me.classList.remove('live'); me.style.setProperty('--lv', 0); listening = false; Crew.mute(false); tries++;
       if (r.clip) { url = r.clip; mine.disabled = false; }
-      if (!r.heard.length) {   // nothing heard: no microphone, or too quiet. Never leave the child stuck.
+      // THE MICROPHONE CANNOT BE USED HERE (blocked in this browser, not allowed, or no microphone): the helpers do not scold "I couldn't hear you".
+      // They say once what to do instead, the green "I said it!" button comes, and the reason stays written in the bar (user, 14 Dec).
+      if (!r.heard.length && r.err) {
+        manual.classList.add('on'); me.classList.add('off'); K().again(manual, 'yes');
+        const why = r.err === 'network' ? 'No internet for listening.' : r.err === 'audio-capture' ? 'No microphone found.' : 'The microphone is off here.';
+        const msg = 'Say it out loud. Then press "I said it!"'; if (!a.dataset.micTold) { a.dataset.micTold = 1; say(msg, null, true); }
+        heard.innerHTML = `${why} ${msg} <small>마이크를 쓸 수 없어요</small>`;
+        return;
+      }
+      if (!r.heard.length) {   // nothing heard: too quiet. Never leave the child stuck.
         wrong(bar); manual.classList.add('on');
         if (tries >= 2) tell('Say it out loud, then press "I said it!"'); else tell("I couldn't hear you. Press the microphone and say it loudly!");
         return;

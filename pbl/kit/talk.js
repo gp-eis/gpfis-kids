@@ -40,9 +40,10 @@
   /* ---------- microphone ---------- */
   T.listen = (o = {}) => new Promise(async res => {
     const ms = o.ms || 7000;
+    if (o.wait && !T.fake) await new Promise(r2 => setTimeout(r2, o.wait));   // a helper was still talking when the microphone was pressed: let the sound die away first
     if (T.fake) { let t = 0; const iv = setInterval(() => o.onLevel && o.onLevel(.3 + .5 * Math.abs(Math.sin(t += .5))), 60);
       setTimeout(() => { clearInterval(iv); o.onLevel && o.onLevel(0); o.onWords && o.onWords(T.fake); res({ heard: [T.fake], conf: .9, clip: null }); }, 1200); return; }
-    let rec = null, chunks = [], meter = 0, done = false;
+    let rec = null, chunks = [], meter = 0, done = false, err = '';   // err = why the microphone could not be used (not-allowed, audio-capture, network ...), '' when it worked
     try {   // own recording, so the child can hear themself next to the model voice
       stream = stream || await navigator.mediaDevices.getUserMedia({ audio: true });
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -52,23 +53,39 @@
         o.onLevel && o.onLevel(Math.min(1, m / 50)); meter = requestAnimationFrame(tick); };
       tick();
       if (window.MediaRecorder) { rec = new MediaRecorder(stream); rec.ondataavailable = e => chunks.push(e.data); rec.start(); }
-    } catch (e) { /* no microphone permission: the page shows "Press and say" instead */ }
+    } catch (e) { /* no microphone permission: the page shows "I said it!" instead */ }
     const finish = (heard, conf) => {
       if (done) return; done = true; cancelAnimationFrame(meter); o.onLevel && o.onLevel(0);
-      const out = clip => res({ heard, conf, clip });
+      const out = clip => res({ heard, conf, clip, err: heard.length ? '' : err });
       if (rec && rec.state !== 'inactive') { rec.onstop = () => out(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }))); rec.stop(); } else out(null);
     };
-    if (!SR) { setTimeout(() => finish([], 0), 2500); return; }
-    const r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = !!o.long;
-    let alts = [], conf = 0, text = '';
-    r.onresult = e => {
-      text = ''; for (const x of e.results) text += x[0].transcript + ' ';
-      o.onWords && o.onWords(text.trim());
-      const last = e.results[e.results.length - 1];
-      if (last.isFinal) { alts = [...last].map(a => (o.long ? text : a.transcript)); conf = last[0].confidence || 0; }
+    if (!SR) { err = err || 'no-recognition'; setTimeout(() => finish([], 0), 2500); return; }
+    // STURDY LISTENING (14 Dec: on the live site one stray sound ended the turn after a split second and the helpers talked over the child).
+    // The microphone now stays open for the child's whole turn: it keeps listening through small sounds and pauses, and stops only when
+    // the whole sentence was heard (o.enough), when the child has spoken and then been quiet for a moment, or when the time is up.
+    const t0 = performance.now(), el = () => performance.now() - t0; let prior = '', text = '', segs = [], conf = 0, lastT = 0, stopping = false, r = null, iv = 0, starts = 0;
+    const all = () => (prior + ' ' + text).replace(/\s+/g, ' ').trim();
+    const end = () => {
+      clearInterval(iv); const full = all(), alts = full ? [full, ...segs.filter(x => x && x !== full)] : [];
+      finish(alts, conf);
     };
-    r.onerror = () => {}; r.onend = () => finish(alts.length ? alts : (text ? [text] : []), conf);
-    r.start(); setTimeout(() => { try { r.stop(); } catch (e) {} }, ms);
+    const stop = () => { if (stopping) return; stopping = true; try { r.stop(); } catch (e) { end(); } setTimeout(end, 900); };   // end() by hand if the browser never answers
+    const begin = () => {
+      r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = true; starts++;
+      r.onresult = e => {
+        text = ''; for (const x of e.results) text += x[0].transcript + ' ';
+        lastT = el(); o.onWords && o.onWords(all());
+        const last = e.results[e.results.length - 1];
+        if (last.isFinal) { for (const a of last) segs.push((prior + ' ' + a.transcript).replace(/\s+/g, ' ').trim(), a.transcript.trim()); conf = Math.max(conf, last[0].confidence || 0); }
+        if (o.enough && o.enough(all())) setTimeout(stop, 350);
+      };
+      r.onerror = e => { if (e && e.error && e.error !== 'no-speech' && e.error !== 'aborted') err = e.error; };
+      // the browser closed the microphone by itself (a pause, a noise): open it again while the child's time is not up
+      r.onend = () => { if (stopping || err || el() > ms - 700 || starts > 8 || (o.enough && o.enough(all()))) return end(); prior = all(); text = ''; try { begin(); } catch (e) { end(); } };
+      r.start();
+    };
+    try { begin(); } catch (e) { err = err || 'no-recognition'; return finish([], 0); }
+    iv = setInterval(() => { const t = el(); if (t >= ms || (all() && t > 2200 && t - lastT > (o.long ? 2600 : 1700))) stop(); }, 150);
   });
 
   /* ---------- scoring ---------- */
