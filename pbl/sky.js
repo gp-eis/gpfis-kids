@@ -2,11 +2,11 @@
    cut-outs that move, sounds made in code, bursts on a canvas. The mission inside each plot is a stand-in:
    the real ones are the worksheet pages as screens and end with a speaking turn (shared GPFIS listen/speak piece). */
 (() => {
-  const $ = s => document.querySelector(s), H = 820, WW = 9400, WH = 5600, KEY = 'spbl.airship';
+  const $ = s => document.querySelector(s), WW = 9400, WH = 5600, KEY = 'spbl.airship';
   const stage = $('#stage'), sea = $('#sea'), fx = $('#fx'), world = $('#world'), cloudsEl = $('#clouds');
   const shipEl = $('#ship'), tilt = $('#ship .tilt'), landBtn = $('#land'), isleEl = $('#isle'), mapEl = $('#map');
   const sc = sea.getContext('2d'), fc = fx.getContext('2d');
-  let W = 1180, k = 1, z = 1, zt = 1;   // z = how far the flying view is zoomed (1 = close, .42 = far)
+  let H = 820, W = 1180, k = 1, z = 1, zt = 1;   // z = how far the flying view is zoomed (1 = close, .42 = far)
   const TITLES = [
     ['ALL ABOUT ME', '나를 알아가요'], ['MY FRIENDS & ME', '친구와 함께해요'], ['MY FAMILY', '우리 가족'], ['MY NEIGHBORHOOD', '우리 동네와 이웃'],
     ['FROM A SEED TO A PLANT', '씨앗에서 식물로'], ['PLANTS AROUND THE WORLD', '세계의 다양한 식물'], ['THE AMAZING WORLD OF ANIMALS', '동물의 세계'], ['HOW ANIMALS LIVE', '동물은 어떻게 살아갈까요?'],
@@ -78,7 +78,9 @@
 
   // ---------- fitting ----------
   function fit() {
-    k = innerHeight / H; W = Math.max(1180, Math.min(2100, innerWidth / k));
+    // squarer windows (iPads, 4:3): the stage keeps its full 1180 width and grows TALLER instead, so nothing is cut off at the sides (16 Dec)
+    k = Math.min(innerHeight / 820, innerWidth / 1180); W = Math.max(1180, Math.min(2100, innerWidth / k)); H = Math.max(820, Math.min(984, innerHeight / k));
+    stage.style.height = H + 'px'; stage.style.setProperty('--k', k.toFixed(4)); document.body.classList.toggle('snug', W < 1560); document.body.classList.toggle('tight', W < 1300);   // sky.css: a shorter top bar
     stage.style.width = W + 'px';
     stage.style.transform = `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})`;
     for (const c of [sea, fx]) { c.width = W; c.height = H; }
@@ -418,6 +420,8 @@
       const cx = PLOTS[i][0] * w, cy = PLOTS[i][1] * h, d = PLOTS[i][2] * w;
       p.style.cssText = `left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px`;
     });
+    const zn = pic.querySelector('.shipzone'), fly = zn && zn.firstElementChild;   // squarer windows cut the picture's sides: keep the Fly! sign in view
+    if (fly) { fly.style.right = ''; const x = l + zn.offsetLeft + fly.offsetLeft; if (x < 14) fly.style.right = `calc(8% - ${Math.ceil(14 - x)}px)`; }
     putCrew(cp, 0);
   }
   // feet on the ground at p; further up the picture = further away = smaller
@@ -593,7 +597,18 @@
   const gi = h.match(/in=(\d)/); if (gi && pic) setTimeout(() => plot(gi[1] - 1, pic.querySelectorAll('.plot')[gi[1] - 1]), 1200);
   const gs = h.match(/stand=(\d)/); if (gs && pic) setTimeout(() => crewTo(gs[1] - 1), 900);
   const zm = h.match(/zoom=([\d.]+)/); if (zm) z = zt = Math.max(.42, Math.min(1, +zm[1]));
-  window.__kit = { wipe, snd, burst, puff, pt, toast, again, W: () => W };
+  window.__kit = { wipe, snd, burst, puff, pt, toast, again, W: () => W, k: () => k };
   window.__sky = { S, ship, ISL, ISLES, Shop, land, toggleMap, goShip, where: () => at, plot: i => plot(i, pic.querySelectorAll('.plot')[i]), state: () => ({ mode, busy, near: near && near.n, stars: S.stars, built: S.built, map: mapEl.classList.contains('on') }) };
   requestAnimationFrame(frame);
+})();
+
+/* the shared volume button is only there on the built site: tell sky.css which speaker to draw (off, low, or with both waves) */
+(function () {
+  const go = () => {
+    const b = document.querySelector('#gpvol > button'); if (!b) return;
+    const lv = () => { b.dataset.lv = { '🔇': 'off', '🔈': 'low' }[b.textContent] || 'on'; };
+    lv(); new MutationObserver(lv).observe(b, { childList: true, characterData: true, subtree: true });
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+  addEventListener('load', go, { once: true });
 })();

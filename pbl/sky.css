@@ -234,3 +234,22 @@ body.still #isle .mbk.has { animation: none; }
 #coins { display: flex; align-items: center; gap: 8px; padding: 6px 20px 6px 8px; }
 #coins img { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 0 rgba(120, 80, 0, .35)); }
 #coins.bump { animation: bump .4s var(--boing); }
+
+/* the shared volume button (gpfis-site/kit/volume.js) sits BESIDE the Story Street house, not on top of it (user 16 Dec, option 1),
+   with a dark flat speaker: the grey emoji was hard to see. sky.js sets data-lv from the button's own level. */
+body > #gpvol { left: 106px; bottom: 46px; }
+body > #gpvol > button { font-size: 0; background: #fff center / 30px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z' fill='%231f2a4d'/%3E%3Cpath d='M15 9q2.5 3 0 6M18 6.5q5 5.5 0 11' fill='none' stroke='%231f2a4d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+body > #gpvol > button[data-lv="low"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z' fill='%231f2a4d'/%3E%3Cpath d='M15 9q2.5 3 0 6' fill='none' stroke='%231f2a4d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+body > #gpvol > button[data-lv="off"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z' fill='%231f2a4d'/%3E%3Cpath d='M15.5 9.5l5 5m0-5l-5 5' fill='none' stroke='%23e8452f' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+@media (max-height: 480px) { body > #gpvol { left: 72px; bottom: 38px; } body > #gpvol > button { width: 40px; height: 40px; background-size: 24px; } }   /* phones: the house is smaller there */
+
+/* a shorter top bar where the stage is narrow (sky.js sets body.snug under 1560 wide, body.tight under 1300: iPads, small laptops) */
+body.snug #top { gap: 10px; }
+body.snug.inroom:has(#act.on) #place { font-size: 0; gap: 0; padding: 6px; } body.snug.inroom:has(#act.on) #place small { display: none; } body.snug.inroom:has(#act.on) #place i { font-size: 24px; }
+body.tight.inroom:has(#act.on) #title { display: none; }
+body.tight.onisle #top small { display: none; }
+/* the speaking bar always starts to the right of the house and the speaker, which keep their size in screen pixels on small screens */
+body:has(> #gpvol) #act .sayit { left: max(240px, calc(164px / var(--k, 1))); }
+@media (max-height: 480px) { body:has(> #gpvol) #act .sayit { left: max(240px, calc(120px / var(--k, 1))); } }
+/* START PBL shows only while flying over the sea (user 16 Dec: too many buttons once you are on an island) */
+body.onisle #title, body.inroom #title { display: none; }

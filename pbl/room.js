@@ -13,7 +13,7 @@ window.Room = (() => {
   const load = () => { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } };
   let all = load(), D = null, ctx = null, box = null, rp = null, R = null;
   const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {} };
-  const sc = () => innerHeight / 820, rnd = (a, b) => a + Math.random() * (b - a), wait = ms => new Promise(r => setTimeout(r, ms));
+  const sc = () => K().k(), rnd = (a, b) => a + Math.random() * (b - a), wait = ms => new Promise(r => setTimeout(r, ms));
   const isDone = id => !!(D[id] && D[id].ok);
   const plays = () => R.things.filter(t => t.type !== 'book' && t.type !== 'stage');
   const allPlayed = () => plays().every(t => isDone(t.id));
