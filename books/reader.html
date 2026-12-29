@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="my8tjmge";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8tjmge"></script>
+<meta charset="utf-8"><script>(function(){var V="my8ujs8s";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8ujs8s"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -33,6 +33,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 .item.opt.ok::after{content:"✓";position:absolute;right:-8px;top:-14px;width:30px;height:30px;border-radius:50%;background:#2fbf83;color:#fff;font-size:20px;display:grid;place-items:center}
 .item.spot{font-size:26px;background:rgba(255,255,255,.01)}.item.spot.sel:not(.ok){box-shadow:0 0 0 4px #ffc531;background:rgba(255,250,225,.5)}
 .item.spot.ok{background:#fff;color:#118a57;box-shadow:0 0 0 4px #2fbf83}
+.item.num.tiny{font-size:15px;border-radius:4px}
+.ghost{width:100%;height:100%;display:block;overflow:visible}
+.ghost text{font:700 44px Fredoka;fill:rgba(125,132,148,.13);stroke:#6b7180;stroke-width:1.7;stroke-dasharray:3.2 3;opacity:.85}
+.item.sel .ghost text{stroke:#b9862a}
+.item.drop{background:rgba(255,255,255,.01)}.item.drop svg{width:100%;height:100%;display:block;overflow:visible}
+.item.drop.sel:not(.ok){box-shadow:0 0 0 3px #ffc531,0 0 14px 4px rgba(255,197,49,.7)}
+.item.drop.ok,.item.drop.shown{box-shadow:none;background:none;animation:pop .35s}
+.item.cnt{font:700 19px Fredoka;background:rgba(255,255,255,.01);color:#fff;display:grid;place-items:center;border-radius:50%}
+.item.cnt:not(.ok){animation:beat2 2.2s ease-in-out infinite}
+@keyframes beat2{50%{box-shadow:0 0 0 3px rgba(255,197,49,.75)}}
+.item.cnt.sel:not(.ok){background:rgba(255,255,255,.01);box-shadow:none}
+.item.cnt.ok{animation:pop .3s;color:#fff;box-shadow:0 0 0 3px #fff,0 3px 6px rgba(0,0,0,.25)}
+.item.cnt.g0{background:#e8492e}.item.cnt.g1{background:#2b7fd0}.item.cnt.g2{background:#22a96f}.item.cnt.g3{background:#8a55c8}
+.item.cnt.bar{border-radius:14px;font-size:22px}.item.cnt.bar.ok{background:rgba(255,255,255,.82);color:#1f6fa5;box-shadow:0 0 0 3px #57a8dc}
+.item.cut{background:none;touch-action:none;cursor:crosshair}.item.cut svg{width:100%;height:100%;display:block;overflow:visible}
+.item.cut line{stroke:#7a4a2b;stroke-width:9;stroke-linecap:round;stroke-dasharray:22 20;opacity:.42}
+.item.cut line.done{stroke:#fff;stroke-width:16;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 2px #b4533c)}
+.item.cut line.live{stroke:#e8492e;stroke-width:10;stroke-dasharray:none;opacity:.9}
+.item.cut circle{fill:#fff;stroke:#7a4a2b;stroke-width:6;opacity:.75}
+.item.cut.bad{animation:shake .4s;box-shadow:none}.item.cut.sel{box-shadow:none;background:none}
+#pad.tiles{grid-template-columns:1fr 1fr}#pad.tiles button{height:112px;font-size:58px;touch-action:none;user-select:none}
+#pad.tiles.three{grid-template-columns:repeat(3,1fr)}#pad.tiles.three button{font-size:44px}
+#pad.tiles button svg{width:74px;height:74px;pointer-events:none}
+#pad button.bad{animation:shake .4s;background:#fff1e3}
+.fly{position:fixed;z-index:999;pointer-events:none;border:0;border-radius:22px;background:linear-gradient(#fff,#f3eee6);box-shadow:0 14px 22px rgba(0,0,0,.28);font:700 58px Fredoka;color:#2b2d3a;display:grid;place-items:center}
+.fly svg{width:74px;height:74px}
 #pad.say{grid-template-columns:1fr 1fr}#pad.say .said{grid-column:span 2;font-size:30px;height:96px}
 #ttl.say{color:#d6336c}
 .item.sel{box-shadow:0 0 0 5px #ffc531,0 0 24px 6px rgba(255,197,49,.6);background:rgba(255,250,225,.92)}
@@ -130,9 +156,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=my8tjmge"></script>
-<script src="../kit/voice.js?v=my8tjmge"></script>
-<script src="../kit/turn.js?v=my8tjmge"></script>
+<script src="../voice/clips.js?v=my8ujs8s"></script>
+<script src="../kit/voice.js?v=my8ujs8s"></script>
+<script src="../kit/turn.js?v=my8ujs8s"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -154,12 +180,8 @@ function start() {
     const w = B.weeks.find(x => x.n === +q.get('w')) || (q.get('p') != null && B.weeks.find(x => want >= x.from && want <= x.to));
     if (w) openWeek(w, want, !!q.get('p') || q.get('novideo') != null); else if (q.get('p') != null) show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0); else weeksMenu();
   } else show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0);
-  // ?try=7,7,6 types those answers one after another (for checking pictures only)
-  if (q.get('try')) setTimeout(() => q.get('try').split(',').forEach((v, i) => setTimeout(() => {
-    if (sel == null) return; const it = B.pages[P].items[sel]; if (it.k !== 'num' && it.k !== 'cmp') return;
-    if (it.k === 'cmp') pad.querySelector(`[data-c="${v}"]`).click();
-    else { [...v].forEach(d => pad.querySelector(`[data-d="${d}"]`).click()); pad.querySelector('[data-x="go"]').click(); }
-  }, i * 150)), 900);
+  // ?try=7,7,6 gives those answers one after another (for checking pictures only)
+  if (q.get('try')) setTimeout(() => q.get('try').split(',').forEach((v, i) => setTimeout(() => { if (sel != null) answer(v, null, null); }, i * 150)), 900);
 }
 /* ---------- weeks ---------- */
 let ALL, WEEK = null;
@@ -205,10 +227,13 @@ function show(i, dir, quiet) {
       const st = S(pg.n), circ = (x, y, r) => [x - r, y - r, r * 2, r * 2];
       const mk = (cls, [x, y, w, h], o) => { const e = document.createElement('div'); e.className = 'item ' + cls; e.dataset.i = k; if (o != null) e.dataset.o = o;
         Object.assign(e.style, { left: px(x), top: py(y), width: pw(w), height: ph(h) }); e.onclick = ev => { ev.stopPropagation(); tapItem(k, o); }; page.appendChild(e); return e; };
-      if (it.k === 'num' || it.k === 'cmp') { const e = mk(it.k, it.k === 'num' ? [it.x, it.y, it.w, it.h] : circ(it.x, it.y, it.r)); e.textContent = st.v[k] || ''; if (st.st[k]) e.classList.add(st.st[k]); }
+      if (it.k === 'num' || it.k === 'cmp') { const e = mk(it.k, it.k === 'num' ? [it.x, it.y, it.w, it.h] : circ(it.x, it.y, it.r)); if (st.st[k]) { e.textContent = st.v[k] || ''; e.classList.add(st.st[k]); } else ghost(e, it, st, k); if (it.h < 60) e.classList.add('tiny'); }
+      else if (it.k === 'drop') it.spots.forEach((b, j) => { const e = mk('drop round', circ(b[0], b[1], b[2]), j), f = (st.v[k] || {})[j]; e.innerHTML = face(b[3] || it.a, it, !f); if (f) e.classList.add(f); });
+      else if (it.k === 'count') it.spots.forEach((b, j) => { const e = mk('cnt' + (b.length === 4 ? ' bar' : ''), b.length === 4 ? b : circ(b[0], b[1], Math.max(b[2], 24)), j), n = (st.v[k] || []).indexOf(j); if (n >= 0) countMark(e, it, n); });
+      else if (it.k === 'cut') cutItem(mk('cut', cutBox(it)), k);
       else if (it.k === 'say') { const e = mk('say' + (it.r ? ' round' : ''), it.r ? circ(it.x, it.y, it.r) : [it.x, it.y, it.w, it.h]); if (st.st[k]) e.classList.add('ok'); }
       else if (it.k === 'pick') it.opts.forEach((b, j) => { const e = mk('opt' + (b.length === 3 ? ' round' : ''), b.length === 3 ? circ(...b) : b, j); if (st.st[k] && st.v[k] === j) e.classList.add(st.st[k] === 'shown' ? 'shown' : 'ok'); });
-      else if (it.k === 'order') it.spots.forEach((b, j) => { const e = mk('spot round', circ(b[0], b[1], it.r || 46), j); const n = st.v[k] == null ? (it.from || 0) : st.v[k]; if (j < n && j >= (it.from || 0)) { e.textContent = j + 1; e.classList.add('ok'); } });
+      else if (it.k === 'order') it.spots.forEach((b, j) => { const e = mk('spot round', circ(b[0], b[1], it.r || 46), j); const n = st.v[k] == null ? (it.from || 0) : st.v[k]; if (j < n && j >= (it.from || 0)) { if (!it.plain) e.textContent = j + 1; e.classList.add('ok'); } });
     });
     sizeInk(); drawInk(); $('#pen').hidden = !pg.draw; setPen(!!pg.draw);
     $('#prev').disabled = i === 0; $('#next').disabled = i === B.pages.length - 1; $('#next').classList.remove('wiggle');
@@ -219,7 +244,7 @@ function show(i, dir, quiet) {
     else card('read', pg.items ? (pg.items.some(t => t.k === 'say' || t.say || t.says) ? 'Let’s speak!' : 'Let’s try!') : pg.draw ? 'Let’s draw!' : pg.n === 0 ? 'Book ' + (B.number || 1) : 'Listen', pg.say || '', null, !quiet);
     page.className = dir ? (dir > 0 ? 'out-r' : 'out-l') : '';
     requestAnimationFrame(() => requestAnimationFrame(() => { page.className = pg.draw && pen ? 'pen' : ''; }));
-    if (pg.items) { const first = pg.items.findIndex((_, k) => !S(pg.n).st[k]); if (first >= 0 && !S(pg.n).done && (pg.items[first].k === 'num' || pg.items[first].k === 'cmp')) setTimeout(() => pick(first, true), 500); }   // speaking pages wait for the child's tap, so Penny can finish her line
+    if (pg.items) { const first = pg.items.findIndex((_, k) => !S(pg.n).st[k]); if (first >= 0 && !S(pg.n).done && AUTO.includes(pg.items[first].k)) setTimeout(() => pick(first, true), 500); }   // speaking pages wait for the child's tap, so Penny can finish her line
   }, dir ? 260 : 0);
 }
 /* card + Penny */
@@ -257,7 +282,8 @@ function tapItem(k, o) {
   const pg = B.pages[P], it = pg.items[k], st = S(pg.n);
   if (st.st[k]) return;
   if (it.k === 'num' || it.k === 'cmp') return pick(k);
-  if (sel !== k) { pick(k); if (it.k === 'say') return; }
+  if (it.k === 'drop') { if (sel !== k) pick(k); page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => e.classList.toggle('sel', +e.dataset.o === o && !(st.v[k] || {})[o])); st.at = o; return; }
+  if (sel !== k) { pick(k, true); if (it.k === 'say') return; }
   if (st.saying === k) return;                                   // already at the "say it" step
   const el = page.querySelector(`.item[data-i="${k}"][data-o="${o}"]`);
   if (it.k === 'pick') {
@@ -271,12 +297,76 @@ function tapItem(k, o) {
   }
   if (it.k === 'order') {
     const n = st.v[k] == null ? (it.from || 0) : st.v[k];
-    if (o === n) { el.textContent = n + 1; el.classList.add('ok'); sparks(el); st.v[k] = n + 1;
+    if (o === n) { if (!it.plain) el.textContent = n + 1; el.classList.add('ok'); pop(true); sparks(el); st.v[k] = n + 1;
       if (st.v[k] >= it.spots.length) setTimeout(() => { if (sel === k) it.nosay ? finishItem(k) : sayPhase(k, it.text); }, 500); return; }
     if (o < n) return;
     el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 500);
-    card('try', 'Listen again!', it.text, null);
+    card('try', it.nosay ? 'Let’s look again!' : 'Listen again!', it.hint || it.text, null);
   }
+  if (it.k === 'count') {
+    const got = st.v[k] || (st.v[k] = []); if (got.includes(o)) return;
+    got.push(o); countMark(el, it, got.length - 1); pop(true); sparks(el);
+    const n = got.length * (it.step || 1);
+    if (got.length >= it.spots.length) { card('read', 'You counted!', it.done || `There are ${n}.`, null, true); setTimeout(() => { if (sel === k) finishItem(k, true); }, 900); }
+    else { const ten = !it.step && it.tens && got.length % 10 === 0; card('read', ten ? `${TENS[got.length / 10 - 1]}! One group of ten.` : 'Count!', String(n), null, false); if (ten) say(TENS[got.length / 10 - 1] + '!'); }
+  }
+}
+const TENS = ['Ten', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety', 'One hundred'];
+function countMark(e, it, n) { e.textContent = (n + 1) * (it.step || 1); e.classList.add('ok'); if (!it.step) e.classList.add('g' + (it.tens ? Math.floor(n / 10) % 4 : 1)); }
+
+/* ---------- faint dotted answers, shapes, cutting ----------
+   count { k:'count', spots:[[x,y,r] | [x,y,w,h]...], step, tens, done }   tap each one: it gets the next number (tens = a new colour for every group of ten)
+   drop  { k:'drop', spots:[[x,y,r,answer]...], a, opts:[...], color }      tap or drag the right shape onto each dotted place
+   cut   { k:'cut', lines:[[x1,y1,x2,y2]...] }                              swipe along (or tap) each dotted line to cut */
+const AUTO = ['num', 'cmp', 'drop', 'count', 'cut'], esc = t => String(t).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function ghost(e, it, st, k) {
+  const show = (B.guide || 'always') === 'always' || (st.t[k] || 0) > 0;
+  e.innerHTML = show ? `<svg class="ghost" viewBox="0 0 ${it.k === 'cmp' ? 60 : 100} 60"><text x="${it.k === 'cmp' ? 30 : 50}" y="46" text-anchor="middle">${esc([].concat(it.a)[0])}</text></svg>` : '';
+}
+function face(v, it, guide) {         // one shape: as a tile, placed on the page, or (guide) its faint dotted outline
+  const col = (it && it.color) || '#57a8dc', g = guide ? 'fill="none" stroke="#6b7180" stroke-width="3.4" stroke-dasharray="6 5" opacity=".7"' : null;
+  const bead = (shape, f) => `<svg viewBox="0 0 60 60">${shape(guide ? `fill="${col}" fill-opacity=".3" stroke="#4d5361" stroke-width="4" stroke-dasharray="6 5" opacity=".85"` : `fill="${f || col}" stroke="#2b2d3a" stroke-width="3.4"`)}</svg>`;
+  const circle = r => a => `<circle cx="30" cy="30" r="${r}" ${a}/>` + (g ? '' : `<ellipse cx="${30 - r * .38}" cy="${30 - r * .42}" rx="${r * .3}" ry="${r * .22}" fill="#fff" opacity=".75"/>`);
+  if (v === 'c') return bead(circle(25)); if (v === 'b') return bead(circle(27)); if (v === 'm') return bead(circle(16));
+  if (v === 's') return bead(a => `<rect x="7" y="7" width="46" height="46" rx="8" ${a}/>`);
+  if (v === 't') return bead(a => `<path d="M30 4 L57 51 L3 51 Z" stroke-linejoin="round" ${a}/>`);
+  if (v === 'round') return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" ${g || 'fill="#fff" stroke="#1e8fd6" stroke-width="5"'}/></svg>`;
+  if (v === 'oval') return `<svg viewBox="0 0 60 60"><ellipse cx="30" cy="30" rx="27" ry="17" transform="rotate(-14 30 30)" ${g || 'fill="#fff" stroke="#c2183f" stroke-width="5"'}/></svg>`;
+  if (v === 'star') return `<svg viewBox="0 0 60 60"><path d="M30 5 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z" stroke-linejoin="round" ${g || 'fill="#fff" stroke="#e39a12" stroke-width="5"'}/></svg>`;
+  return esc(v);
+}
+function cutBox(it) { const xs = it.lines.flatMap(l => [l[0], l[2]]), ys = it.lines.flatMap(l => [l[1], l[3]]), m = 70;
+  const x = Math.min(...xs) - m, y = Math.min(...ys) - m; return [x, y, Math.max(...xs) + m - x, Math.max(...ys) + m - y]; }
+function cutItem(e, k) {
+  const pg = B.pages[P], it = pg.items[k], st = S(pg.n), [bx, by, bw, bh] = cutBox(it), done = st.v[k] || (st.v[k] = []);
+  e.onclick = null;
+  e.innerHTML = `<svg viewBox="${bx} ${by} ${bw} ${bh}">` + it.lines.map((l, j) => `<line data-j="${j}" class="${done.includes(j) ? 'done' : ''}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')
+    + it.lines.map((l, j) => done.includes(j) ? '' : `<circle data-j="${j}" cx="${l[0]}" cy="${l[1]}" r="20"/><circle data-j="${j}" cx="${l[2]}" cy="${l[3]}" r="20"/>`).join('') + '<line class="live" hidden/></svg>';
+  const svg = e.firstChild, live = svg.querySelector('.live'), pt = ev => { const [fx, fy] = Turn.frac(ev, e); return [bx + fx * bw, by + fy * bh]; }, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let s = null;
+  e.addEventListener('pointerdown', ev => { ev.stopPropagation(); if (st.st[k]) return; s = pt(ev); e.setPointerCapture(ev.pointerId); });
+  e.addEventListener('pointermove', ev => { if (!s) return; const q = pt(ev); if (d(s, q) > 30) { live.removeAttribute('hidden'); live.setAttribute('x1', s[0]); live.setAttribute('y1', s[1]); live.setAttribute('x2', q[0]); live.setAttribute('y2', q[1]); } });
+  const end = ev => { if (!s) return; const q = pt(ev), a = s, len = d(a, q); s = null; live.setAttribute('hidden', '');
+    let hit = -1, best = 1e9;
+    it.lines.forEach((l, j) => { if (done.includes(j)) return; const A = [l[0], l[1]], Z = [l[2], l[3]], L = d(A, Z), tol = L * .3;
+      if (len < 30) { const t = Math.max(0, Math.min(1, ((q[0] - A[0]) * (Z[0] - A[0]) + (q[1] - A[1]) * (Z[1] - A[1])) / (L * L))), far = d(q, [A[0] + t * (Z[0] - A[0]), A[1] + t * (Z[1] - A[1])]); if (far < 60 && far < best) { best = far; hit = j; } }   // a tap on the line
+      else { const far = Math.min(d(a, A) + d(q, Z), d(a, Z) + d(q, A)); if (len > L * .55 && far < tol * 2 && far < best) { best = far; hit = j; } } });   // a swipe from one end to the other
+    if (hit < 0) { if (len >= 30) { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); card('try', 'Let’s look again!', it.hint || pg.hint || 'Follow the dotted line.', null); } return; }
+    done.push(hit); svg.querySelector(`line[data-j="${hit}"]`).classList.add('done'); svg.querySelectorAll(`circle[data-j="${hit}"]`).forEach(c => c.remove()); pop(true);
+    const l = it.lines[hit], spot = document.createElement('i'); Object.assign(spot.style, { position: 'absolute', left: px((l[0] + l[2]) / 2), top: py((l[1] + l[3]) / 2) }); page.appendChild(spot); sparks(spot); spot.remove();
+    if (done.length >= it.lines.length) finishItem(k, true); else card('read', 'Cut!', it.more || 'Now the next dotted line.', null, true);
+  };
+  e.addEventListener('pointerup', end); e.addEventListener('pointercancel', () => { s = null; live.setAttribute('hidden', ''); });
+}
+function dropAt(k, v, o, btn) {
+  const pg = B.pages[P], it = pg.items[k], st = S(pg.n), got = st.v[k] || (st.v[k] = {});
+  if (o == null || got[o]) o = it.spots.findIndex((_, j) => !got[j]); if (o < 0) return;
+  const el = page.querySelector(`.item[data-i="${k}"][data-o="${o}"]`), want = it.spots[o][3] || it.a, fill = how => { got[o] = how; el.innerHTML = face(want, it); el.classList.remove('bad', 'sel'); el.classList.add(how); sparks(el); pop(true);
+    const next = it.spots.findIndex((_, j) => !got[j]); if (next < 0) { if (Object.values(got).includes('shown')) (st.shown = st.shown || {})[k] = 1; finishItem(k); } else page.querySelector(`.item[data-i="${k}"][data-o="${next}"]`).classList.add('sel'); };
+  if (v === want) return fill('ok');
+  st.t[k + ':' + o] = (st.t[k + ':' + o] || 0) + 1; [el, btn].forEach(x => { if (x) { x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 500); } });
+  if (st.t[k + ':' + o] < 2) return card('try', 'Let’s look again!', it.hint || pg.hint || 'Look at the dotted shape.', null);
+  card('show', 'Here it is!', (it.why || 'This one fits the dotted place.') + ' Let’s keep going.', null); fill('shown');
 }
 function sayPhase(k, text) {
   const pg = B.pages[P], st = S(pg.n); st.saying = k; st.sayText = text;
@@ -284,11 +374,11 @@ function sayPhase(k, text) {
   pad.innerHTML = '<button data-s="hear" title="Listen">🔊</button><button data-s="slow" title="Slowly">🐢</button><button class="go said" data-s="said">I said it! ✋</button>';
   card('say', 'Say it!', text);
 }
-function finishItem(k) {
+function finishItem(k, quiet) {
   const pg = B.pages[P], it = pg.items[k], st = S(pg.n);
   st.st[k] = st.shown && st.shown[k] ? 'shown' : 'ok'; st.saying = null;
   page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => { if (it.k === 'say') { e.classList.add('ok'); sparks(e); } });
-  say(CHEERS[Math.floor(Math.random() * CHEERS.length)]); setTimeout(nextItem, 700);
+  if (!quiet) say(CHEERS[Math.floor(Math.random() * CHEERS.length)]); setTimeout(nextItem, 700);
 }
 pad.addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b || sel == null) return; const st = S(B.pages[P].n);
@@ -305,27 +395,55 @@ function pick(k, quiet) {
   if (it.k === 'say') return sayPhase(k, it.text);
   if (it.k === 'pick') { pad.hidden = true; card('read', it.any ? 'You choose!' : 'Which one?', it.ask || '', null, !!it.ask); return; }
   if (it.k === 'order') { pad.hidden = true; card('read', 'Tap the words in order!', it.text); return; }
-  pad.className = it.k === 'cmp' ? 'cmp' : '';
-  pad.innerHTML = it.k === 'cmp'
-    ? '<button data-c="<">&lt;</button><button data-c=">">&gt;</button>'
-    : '1 2 3 4 5 6 7 8 9'.split(' ').map(d => `<button data-d="${d}">${d}</button>`).join('') + '<button class="del" data-x="del">⌫</button><button data-d="0">0</button><button class="go" data-x="go">✓</button>';
+  if (it.k === 'count' || it.k === 'cut') { pad.hidden = true; if (!quiet && it.ask) card('read', 'Let’s try!', it.ask); return; }
+  if (it.k === 'drop') { st.at = null; const got = st.v[k] || {}, next = it.spots.findIndex((_, j) => !got[j]); page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => e.classList.toggle('sel', +e.dataset.o === next)); }
+  if (!quiet && it.ask) card('read', 'Let’s try!', it.ask);
+  const t = tiles(pg, k);
+  pad.className = 'tiles' + (t.length === 3 ? ' three' : '');
+  pad.innerHTML = t.map(v => `<button data-v="${esc(v)}">${face(v, it)}</button>`).join('');
   pad.hidden = false;
 }
-pad.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || sel == null || b.dataset.s) return;
-  const pg = B.pages[P], st = S(pg.n), el = page.querySelector(`.item[data-i="${sel}"]`);
-  if (b.dataset.c) { st.v[sel] = b.dataset.c; el.textContent = b.dataset.c; check(sel); return; }
-  if (b.dataset.d) { if (el.classList.contains('bad')) { st.v[sel] = ''; el.classList.remove('bad'); }   // after a wrong try, start fresh
-    const v = (st.v[sel] || '') + b.dataset.d; if (v.length <= 3) { st.v[sel] = v; el.textContent = v; } el.classList.remove('bad'); return; }
-  if (b.dataset.x === 'del') { st.v[sel] = (st.v[sel] || '').slice(0, -1); el.textContent = st.v[sel]; return; }
-  if (b.dataset.x === 'go' && st.v[sel]) check(sel);
+/* the answer tiles: the right answer among three others from the same page (or its neighbours), always in the same order for a box */
+function tiles(pg, k) {
+  const it = pg.items[k]; if (it.k === 'cmp') return ['<', '>']; if (it.k === 'drop') return it.opts;
+  const mine = [].concat(it.a), others = [...new Set(pg.items.filter(o => o.k === 'num').flatMap(o => [].concat(o.a)))].filter(v => !mine.includes(v));
+  let seed = pg.n * 131 + k * 17 + 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, mix = a => a.map(v => [rnd(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const a = +mine[0], near = [a + 1, a - 1, a + 10, a - 10, a + 2, a + 3].filter(n => n >= 0).map(String).filter(v => !mine.includes(v));
+  const out = [...new Set([...mine, ...mix(others).slice(0, 2), ...near])].slice(0, 4);
+  return mix(out);
+}
+/* a tile is tapped (it goes to the lit blank) or dragged onto a blank */
+let drag = null;
+pad.addEventListener('pointerdown', e => { const b = e.target.closest('button[data-v]'); if (!b || sel == null) return; e.preventDefault(); drag = { b, v: b.dataset.v, x: e.clientX, y: e.clientY, g: null }; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.g && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 12) {
+    const g = drag.g = document.createElement('div'), k = Math.min(Turn.W / 1536, Turn.H / 1024); g.className = 'fly'; g.innerHTML = drag.b.innerHTML;
+    Object.assign(g.style, { width: drag.b.offsetWidth + 'px', height: drag.b.offsetHeight + 'px', transform: `translate(-50%,-50%) scale(${k * 1.08})` + (Turn.up ? ' rotate(90deg)' : '') });
+    document.body.appendChild(g); drag.b.style.opacity = .25;
+  }
+  if (drag.g) { drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; }
 });
-addEventListener('keydown', e => {
-  if (sel == null) { if (e.key === 'ArrowRight') show(P + 1, 1); if (e.key === 'ArrowLeft') show(P - 1, -1); return; }
-  const it = B.pages[P].items[sel]; if (it.k !== 'num' && it.k !== 'cmp') return;
-  const q = it.k === 'cmp' ? { '<': '[data-c="<"]', '>': '[data-c=">"]' }[e.key] : /^\d$/.test(e.key) ? `[data-d="${e.key}"]` : e.key === 'Backspace' ? '[data-x="del"]' : e.key === 'Enter' ? '[data-x="go"]' : null;
-  if (q) { const b = pad.querySelector(q); if (b) b.click(); }
-});
+const dropEnd = e => {
+  if (!drag) return; const d = drag; drag = null; let target = null;
+  if (d.g) { d.g.remove(); d.b.style.opacity = '';
+    if (e.type === 'pointercancel') return;
+    const pg = B.pages[P], st = S(pg.n); let best = 90 * Math.min(Turn.W / 1536, Turn.H / 1024);      // the nearest open blank under the finger
+    page.querySelectorAll('.item.num,.item.cmp,.item.drop').forEach(el => { const k = +el.dataset.i, it = pg.items[k]; if (st.st[k] || (it.k === 'drop' && (st.v[k] || {})[el.dataset.o])) return;
+      const r = el.getBoundingClientRect(), far = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (far < best) { best = far; target = el; } });
+    if (!target) return; }
+  answer(d.v, target, d.b);
+};
+addEventListener('pointerup', dropEnd); addEventListener('pointercancel', dropEnd);
+function answer(v, target, btn) {
+  const pg = B.pages[P], st = S(pg.n); let k = sel;
+  if (target) { k = +target.dataset.i; if (k !== sel) pick(k, true); }
+  const it = pg.items[k];
+  if (it.k === 'drop') return dropAt(k, v, target ? +target.dataset.o : st.at, target ? null : btn);
+  if (it.k !== 'num' && it.k !== 'cmp') return;
+  st.v[k] = v; page.querySelector(`.item[data-i="${k}"]`).textContent = v; check(k);
+}
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(P + 1, 1); if (e.key === 'ArrowLeft') show(P - 1, -1); });
 const CHEERS = ['Yes!', 'Great!', 'That’s it!', 'Good job!', 'Super!'];
 function check(k) {
   const pg = B.pages[P], it = pg.items[k], st = S(pg.n), el = page.querySelector(`.item[data-i="${k}"]`);
@@ -336,7 +454,8 @@ function check(k) {
     return;
   }
   st.t[k] = (st.t[k] || 0) + 1; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
-  if (st.t[k] < 2) { card('try', 'Let’s look again!', pg.hint || 'Look at the page again.', null); return; }
+  if (st.t[k] < 2) { card('try', 'Let’s look again!', it.hint || pg.hint || 'Look at the page again.', null);
+    setTimeout(() => { if (!st.st[k] && B.pages[P] === pg) { st.v[k] = ''; el.classList.remove('bad'); ghost(el, it, st, k); } }, 900); return; }
   // second try: Penny shows the answer and why
   const ans = [].concat(it.a)[0]; st.v[k] = ans; st.st[k] = 'shown'; el.textContent = ans; el.className = 'item ' + it.k + ' shown';
   card('show', 'Here it is!', (it.why || `The answer is ${ans}.`) + ' Let’s keep going.', null);
