@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="my8vb1hh";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8vb1hh"></script>
+<meta charset="utf-8"><script>(function(){var V="my8wdiuk";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8wdiuk"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -176,9 +176,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=my8vb1hh"></script>
-<script src="../kit/voice.js?v=my8vb1hh"></script>
-<script src="../kit/turn.js?v=my8vb1hh"></script>
+<script src="../voice/clips.js?v=my8wdiuk"></script>
+<script src="../kit/voice.js?v=my8wdiuk"></script>
+<script src="../kit/turn.js?v=my8wdiuk"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -442,7 +442,7 @@ function finishItem(k, quiet) {
   st.st[k] = st.shown && st.shown[k] ? 'shown' : 'ok'; st.saying = null;
   page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => { if (it.k === 'say') { e.classList.add('ok'); sparks(e); } });
   const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
-  if (it.said) card('ok', cheer, it.said, null); else if (!quiet) say(cheer);                    // said = the short explanation of what the child just did
+  if (it.said) { card('ok', cheer, it.said, null, false); say(it.said); } else if (!quiet) say(cheer);                    // said = the short explanation of what the child just did
   setTimeout(() => { if (B.pages[P] === pg) nextItem(); }, it.said ? 900 + it.said.length * 75 : 700);
 }
 pad.addEventListener('click', e => {
@@ -516,7 +516,7 @@ function check(k) {
   if (ok) {
     st.st[k] = 'ok'; el.className = 'item ' + it.k + ' ok'; sparks(el);
     const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
-    if (it.said) { card('ok', cheer, it.said, null); const last = !pg.items.some((_, n) => !st.st[n]);      // the whole answer out loud: "24 is less than 33."
+    if (it.said) { card('ok', cheer, it.said, null, false); say(it.said); const last = !pg.items.some((_, n) => !st.st[n]);      // the whole answer out loud: "24 is less than 33."
       const next = pg.items.find((_, n) => !st.st[n]);
       setTimeout(() => { if (B.pages[P] === pg) nextItem(); }, last || (next && next.ask) ? 900 + it.said.length * 75 : 0); }
     else { say(cheer); nextItem(); }

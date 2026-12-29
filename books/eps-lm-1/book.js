@@ -31,7 +31,7 @@ window.BOOK = {
     { n: 1, title: 'Dividing into Equal Parts', from: 5, to: 8, video: 'videos/week-1.mp4', color: '#1f9d94' },
     { n: 2, title: 'Repeated Addition', from: 9, to: 16, video: 'videos/week-2.mp4', color: '#3b82c4' },
     { n: 3, title: 'Tens and Ones', from: 17, to: 22, video: 'videos/week-3.mp4', color: '#6b4fa8' },
-    { n: 4, title: 'Patterns', from: 23, to: 31, video: 'videos/week-4.mp4', color: '#4faa5f' },
+    { n: 4, title: 'Patterns', from: 23, to: 28, video: 'videos/week-4.mp4', color: '#4faa5f' },
   ],
   pageSize: [1563, 2145], trim: [78, 78, 1406, 1989],   // the trim box the printer's corner marks point to, in page pixels
   guide: 'always',                     // every blank shows its answer faintly in dotted lines; 'after' = only after a wrong try
@@ -187,3 +187,5 @@ window.BOOK.pages.forEach(p => {
     if (g.kind === 'rows') p.items[k++].said = ([...g.v].map(c => NAME[c]).join(', ') + '. The pattern repeats!').replace(/^./, c => c.toUpperCase());
     else { const n = new Set(g.v).size > 3 ? 5 : 4; k += n; p.items[k - 1].said = RULE(g.v); } }); }
 });
+/* user, 30 Dec: the Writing Numbers pages (29, 30) and Counting in Units of 10 (31) are summary pages the children do in the printed book: not online */
+window.BOOK.pages = window.BOOK.pages.filter(p => p.n < 29);
