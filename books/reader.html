@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="my8ujs8s";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8ujs8s"></script>
+<meta charset="utf-8"><script>(function(){var V="my8vb1hh";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8vb1hh"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -34,6 +34,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 .item.spot{font-size:26px;background:rgba(255,255,255,.01)}.item.spot.sel:not(.ok){box-shadow:0 0 0 4px #ffc531;background:rgba(255,250,225,.5)}
 .item.spot.ok{background:#fff;color:#118a57;box-shadow:0 0 0 4px #2fbf83}
 .item.num.tiny{font-size:15px;border-radius:4px}
+#card .w{border-radius:9px;padding:1px 3px;margin:-1px -3px;transition:background .12s}
+#card .w.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066}
+#ttl.on{text-decoration:underline;text-decoration-color:#ffe066;text-decoration-thickness:6px;text-underline-offset:5px}
 .ghost{width:100%;height:100%;display:block;overflow:visible}
 .ghost text{font:700 44px Fredoka;fill:rgba(125,132,148,.13);stroke:#6b7180;stroke-width:1.7;stroke-dasharray:3.2 3;opacity:.85}
 .item.sel .ghost text{stroke:#b9862a}
@@ -46,6 +49,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 .item.cnt.sel:not(.ok){background:rgba(255,255,255,.01);box-shadow:none}
 .item.cnt.ok{animation:pop .3s;color:#fff;box-shadow:0 0 0 3px #fff,0 3px 6px rgba(0,0,0,.25)}
 .item.cnt.g0{background:#e8492e}.item.cnt.g1{background:#2b7fd0}.item.cnt.g2{background:#22a96f}.item.cnt.g3{background:#8a55c8}
+.item.cnt.hl{animation:hl .9s ease-in-out infinite;z-index:3}
+@keyframes hl{50%{transform:scale(1.45);box-shadow:0 0 0 4px #fff,0 0 18px 8px #ffe066}}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#links polyline{fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;opacity:.42}
+#links .g0,#tray .g0{stroke:#e8492e;background:#e8492e}#links .g1,#tray .g1{stroke:#2b7fd0;background:#2b7fd0}#links .g2,#tray .g2{stroke:#22a96f;background:#22a96f}#links .g3,#tray .g3{stroke:#8a55c8;background:#8a55c8}
+#links polyline.hl{opacity:.9;stroke-width:18}
+/* the groups of ten the child has made (rods) and the ones left over (dots): the week's lesson, tens and ones */
+#tray{position:absolute;left:992px;top:560px;width:300px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#pad:not([hidden])~#tray{top:806px}
+#tray:empty{display:none}
+#tray .rod{height:44px;padding:0 16px 0 10px;border-radius:14px;color:#fff;font:700 26px Fredoka;display:flex;align-items:center;gap:8px;box-shadow:0 5px 0 rgba(0,0,0,.16);animation:pop .35s}
+#tray .rod i{display:flex;gap:2px}#tray .rod i b{width:5px;height:22px;border-radius:2px;background:rgba(255,255,255,.75)}
+#tray .one{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 3px 0 rgba(0,0,0,.16);animation:pop .3s}
+#tray .hl{animation:hl .9s ease-in-out infinite}
+#tray .lab{flex-basis:100%;font:600 22px Fredoka;color:#2b2d3a;background:rgba(255,255,255,.85);border-radius:12px;padding:4px 10px}
+#stage.menu #tray{display:none}
 .item.cnt.bar{border-radius:14px;font-size:22px}.item.cnt.bar.ok{background:rgba(255,255,255,.82);color:#1f6fa5;box-shadow:0 0 0 3px #57a8dc}
 .item.cut{background:none;touch-action:none;cursor:crosshair}.item.cut svg{width:100%;height:100%;display:block;overflow:visible}
 .item.cut line{stroke:#7a4a2b;stroke-width:9;stroke-linecap:round;stroke-dasharray:22 20;opacity:.42}
@@ -149,6 +168,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="card"><h2 class="read" id="ttl"></h2><p id="msg"></p><div class="kotext" id="kotext" hidden></div>
     <div class="row"><button class="ko" id="ko" hidden>가</button><button class="again" id="again">▶ Hear it again</button><button class="done" id="done" hidden>I’m done!</button></div></div>
   <div id="pad" hidden></div>
+  <div id="tray"></div>
   <img id="penny" src="../lgr/art/mates/penny/mate-idle.webp" alt="Penny">
   <div id="wk" hidden></div>
   <div id="weeks" hidden></div>
@@ -156,9 +176,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=my8ujs8s"></script>
-<script src="../kit/voice.js?v=my8ujs8s"></script>
-<script src="../kit/turn.js?v=my8ujs8s"></script>
+<script src="../voice/clips.js?v=my8vb1hh"></script>
+<script src="../kit/voice.js?v=my8vb1hh"></script>
+<script src="../kit/turn.js?v=my8vb1hh"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -189,7 +209,7 @@ function pop(up) { try { const c = pop.c || (pop.c = new (window.AudioContext ||
   o.type = 'sine'; o.frequency.setValueAtTime(up ? 320 : 520, t); o.frequency.exponentialRampToValueAtTime(up ? 760 : 260, t + .16); g.gain.setValueAtTime(sound ? .22 : 0, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + .24); } catch (e) {} }
 function weeksMenu() {
-  WEEK = null; Voice.stop && Voice.stop(); stage.classList.add('menu'); $('#film').hidden = true; $('#wk').hidden = true; pad.hidden = true;
+  WEEK = null; $('#tray').innerHTML = ''; Voice.stop && Voice.stop(); stage.classList.add('menu'); $('#film').hidden = true; $('#wk').hidden = true; pad.hidden = true;
   const m = $('#weeks'); m.hidden = false;
   m.innerHTML = `<div class="head"><img src="${id}/pages/0.webp" alt=""><div><b>${B.title} ${B.number || ''}</b><span>Pick a week!</span></div></div>` +
     B.weeks.map((w, i) => `<button class="wk" data-w="${w.n}" style="left:${68 + i * 357}px;animation-delay:${i * .09}s" aria-label="Week ${w.n}: ${w.title}">
@@ -222,7 +242,7 @@ function show(i, dir, quiet) {
   setTimeout(() => {
     P = i; const pg = B.pages[i]; sel = null;
     page.style.backgroundImage = `url(${id}/pages/${pg.n}.webp)`;
-    page.querySelectorAll('.item').forEach(e => e.remove());
+    page.querySelectorAll('.item').forEach(e => e.remove()); $('#links')?.remove(); $('#tray').innerHTML = ''; S(pg.n).busy = false;
     (pg.items || []).forEach((it, k) => {
       const st = S(pg.n), circ = (x, y, r) => [x - r, y - r, r * 2, r * 2];
       const mk = (cls, [x, y, w, h], o) => { const e = document.createElement('div'); e.className = 'item ' + cls; e.dataset.i = k; if (o != null) e.dataset.o = o;
@@ -235,6 +255,7 @@ function show(i, dir, quiet) {
       else if (it.k === 'pick') it.opts.forEach((b, j) => { const e = mk('opt' + (b.length === 3 ? ' round' : ''), b.length === 3 ? circ(...b) : b, j); if (st.st[k] && st.v[k] === j) e.classList.add(st.st[k] === 'shown' ? 'shown' : 'ok'); });
       else if (it.k === 'order') it.spots.forEach((b, j) => { const e = mk('spot round', circ(b[0], b[1], it.r || 46), j); const n = st.v[k] == null ? (it.from || 0) : st.v[k]; if (j < n && j >= (it.from || 0)) { if (!it.plain) e.textContent = j + 1; e.classList.add('ok'); } });
     });
+    (pg.items || []).forEach((it, k) => { if (it.k === 'count' && it.tens && (S(pg.n).v[k] || []).length) { const g = S(pg.n).v[k]; if (g.length < it.spots.length) tensTray(pg, k); else if (S(pg.n).st[k]) tensTray(pg, k, `${Math.floor(g.length / 10)} tens + ${g.length % 10} ones`); else { g.length = 0; page.querySelectorAll(`.item.cnt[data-i="${k}"]`).forEach(e => { e.textContent = ''; e.className = 'item cnt'; }); } } });   // left in the middle of the look-back: count again
     sizeInk(); drawInk(); $('#pen').hidden = !pg.draw; setPen(!!pg.draw);
     $('#prev').disabled = i === 0; $('#next').disabled = i === B.pages.length - 1; $('#next').classList.remove('wiggle');
     document.querySelectorAll('#dots i').forEach(d => { d.classList.toggle('now', +d.dataset.n === pg.n); d.classList.toggle('done', !!(state[d.dataset.n] || {}).done); });
@@ -250,18 +271,23 @@ function show(i, dir, quiet) {
 /* card + Penny */
 function card(kind, title, text, ko, speak = true) {
   const c = $('#card'); c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 60);
-  const h = $('#ttl'); h.className = kind; h.textContent = title; $('#msg').textContent = text;
-  $('#ko').hidden = !ko; $('#kotext').hidden = true; $('#kotext').textContent = ko || '';
+  const h = $('#ttl'); h.className = kind; h.textContent = title; words($('#msg'), text);
+  $('#ko').hidden = !ko; $('#kotext').hidden = true; words($('#kotext'), ko || '');
   lastSay = (title && kind !== 'read' && kind !== 'say' ? title + ' ' : '') + text; lastKo = ko || '';
   if (speak) say(lastSay);
 }
+/* the words Penny is reading light up one after another (Voice.say's onWord) */
+function words(el, text) { el.textContent = ''; String(text).split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) el.append(' '); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; el.append(s); } }); }
 let talkT;
 function say(text, lang = 'en-US') {
   clearInterval(talkT); let n = 0;
   const words = text.split(/\s+/).length; const ticks = Math.min(60, words * 3);
   talkT = setInterval(() => { penny.src = ART + (n++ % 2 ? 'mate-idle.webp' : 'mate-talk.webp'); if (n > ticks) { clearInterval(talkT); penny.src = ART + 'mate-idle.webp'; } }, 130);
   if (!sound || !text) return;
-  Voice.say(text, { who: 'penny', lang });
+  const el = lang === 'ko-KR' ? $('#kotext') : $('#msg'), ws = [...el.querySelectorAll('.w')], all = text.trim().split(/\s+/).length;
+  const off = text.trim().endsWith(el.textContent.trim()) ? all - ws.length : null;      // the title is said first: its words come before the card's
+  document.querySelectorAll('#card .w.on').forEach(w => w.classList.remove('on'));
+  Voice.say(text, { who: 'penny', lang, onWord: i => { if (off == null) return; ws.forEach((w, n) => w.classList.toggle('on', n === i - off)); $('#ttl').classList.toggle('on', i >= 0 && i < off); } });
 }
 setInterval(() => { if (penny.src.endsWith('mate-idle.webp')) { penny.src = ART + 'mate-blink.webp'; setTimeout(() => { if (penny.src.endsWith('mate-blink.webp')) penny.src = ART + 'mate-idle.webp'; }, 140); } }, 3300);
 $('#again').onclick = () => say(lastSay);
@@ -304,15 +330,44 @@ function tapItem(k, o) {
     card('try', it.nosay ? 'Let’s look again!' : 'Listen again!', it.hint || it.text, null);
   }
   if (it.k === 'count') {
-    const got = st.v[k] || (st.v[k] = []); if (got.includes(o)) return;
+    const got = st.v[k] || (st.v[k] = []); if (got.includes(o) || st.busy) return;
     got.push(o); countMark(el, it, got.length - 1); pop(true); sparks(el);
+    if (it.tens) {                      // make a group of ten, then start again from one; when all are counted, look at the groups
+      const full = got.length % 10 === 0, all = got.length >= it.spots.length; tensTray(pg, k);
+      if (full) card('read', 'Ten!', 'One group of ten!' + (all ? '' : ' Start again from one.'), null, true);
+      else card('read', 'Count to ten!', String((got.length - 1) % 10 + 1), null, false);
+      if (all) { st.busy = true; setTimeout(() => tensReview(pg, k), full ? 2600 : 600); }
+      return;
+    }
     const n = got.length * (it.step || 1);
-    if (got.length >= it.spots.length) { card('read', 'You counted!', it.done || `There are ${n}.`, null, true); setTimeout(() => { if (sel === k) finishItem(k, true); }, 900); }
+    if (got.length >= it.spots.length) { card('read', 'You counted!', it.done || (it.step === 10 ? `${got.length} string${got.length > 1 ? 's' : ''} of ten make${got.length > 1 ? '' : 's'} ${n}.` : `There are ${n}.`), null, true); setTimeout(() => { if (sel === k) finishItem(k, true); }, it.step === 10 ? 2600 : 900); }
     else { const ten = !it.step && it.tens && got.length % 10 === 0; card('read', ten ? `${TENS[got.length / 10 - 1]}! One group of ten.` : 'Count!', String(n), null, false); if (ten) say(TENS[got.length / 10 - 1] + '!'); }
   }
 }
 const TENS = ['Ten', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety', 'One hundred'];
-function countMark(e, it, n) { e.textContent = (n + 1) * (it.step || 1); e.classList.add('ok'); if (!it.step) e.classList.add('g' + (it.tens ? Math.floor(n / 10) % 4 : 1)); }
+function countMark(e, it, n) { e.textContent = it.tens ? n % 10 + 1 : (n + 1) * (it.step || 1); e.classList.add('ok'); if (!it.step) e.classList.add('g' + (it.tens ? Math.floor(n / 10) % 4 : 1)); }
+/* tens and ones: a string joins each finished group of ten; the tray shows a rod per group and a dot per one */
+function tensTray(pg, k, lab) {
+  const it = pg.items[k], got = S(pg.n).v[k] || [], tens = Math.floor(got.length / 10), ones = got.length % 10;
+  let svg = $('#links'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'links'; page.prepend(svg); }
+  svg.setAttribute('viewBox', `${tx} ${ty} ${tw} ${th}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = Array.from({ length: tens }, (_, g) => `<polyline class="g${g % 4}" data-g="${g}" points="${got.slice(g * 10, g * 10 + 10).map(j => it.spots[j][0] + ',' + it.spots[j][1]).join(' ')}"/>`).join('');
+  $('#tray').innerHTML = Array.from({ length: tens }, (_, g) => `<div class="rod g${g % 4}" data-g="${g}"><i>${'<b></b>'.repeat(10)}</i>10</div>`).join('')
+    + Array.from({ length: ones }, () => `<div class="one g${tens % 4}"></div>`).join('') + (lab ? `<div class="lab">${lab}</div>` : '');
+}
+function tensReview(pg, k) {            // the lesson again: ten, twenty, thirty… and the ones
+  const it = pg.items[k], st = S(pg.n), got = st.v[k], tens = Math.floor(got.length / 10), ones = got.length % 10, total = got.length;
+  const here = () => B.pages[P] === pg, lit = g => { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); if (g == null) return;
+    got.slice(g * 10, g * 10 + 10).forEach(j => page.querySelector(`.item.cnt[data-i="${k}"][data-o="${j}"]`)?.classList.add('hl'));
+    document.querySelectorAll(`#links [data-g="${g}"],#tray .rod[data-g="${g}"]`).forEach(e => e.classList.add('hl')); if (g === tens) document.querySelectorAll('#tray .one').forEach(e => e.classList.add('hl')); };
+  const steps = [() => card('read', 'Look at the groups!', 'Let’s count the groups of ten.', null, true)];
+  for (let g = 0; g < tens; g++) steps.push(() => { lit(g); pop(true); card('read', TENS[g] + '!', `${g + 1} group${g ? 's' : ''} of ten ${g ? 'are' : 'is'} ${(g + 1) * 10}.`, null, true); });
+  if (ones) steps.push(() => { lit(tens); pop(true); card('read', `And ${ones} one${ones > 1 ? 's' : ''}!`, `${ones} snowflake${ones > 1 ? 's are' : ' is'} left. ${ones > 1 ? 'They are' : 'It is'} ${ones} one${ones > 1 ? 's' : ''}.`, null, true); });
+  const sum = `${tens} ten${tens > 1 ? 's' : ''} and ${ones} one${ones === 1 ? '' : 's'} make ${total}.`;
+  steps.push(() => { lit(null); tensTray(pg, k, `${tens} tens + ${ones} ones`); card('read', 'Tens and ones!', sum, null, true); });
+  let i = 0; const go = () => { if (!here()) { st.busy = false; return; } if (i < steps.length) { steps[i++](); setTimeout(go, i === 1 ? 2600 : 3300); } else { st.busy = false; if (sel !== k) pick(k, true); finishItem(k, true); } };
+  go();
+}
 
 /* ---------- faint dotted answers, shapes, cutting ----------
    count { k:'count', spots:[[x,y,r] | [x,y,w,h]...], step, tens, done }   tap each one: it gets the next number (tens = a new colour for every group of ten)
@@ -354,7 +409,15 @@ function cutItem(e, k) {
     if (hit < 0) { if (len >= 30) { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); card('try', 'Let’s look again!', it.hint || pg.hint || 'Follow the dotted line.', null); } return; }
     done.push(hit); svg.querySelector(`line[data-j="${hit}"]`).classList.add('done'); svg.querySelectorAll(`circle[data-j="${hit}"]`).forEach(c => c.remove()); pop(true);
     const l = it.lines[hit], spot = document.createElement('i'); Object.assign(spot.style, { position: 'absolute', left: px((l[0] + l[2]) / 2), top: py((l[1] + l[3]) / 2) }); page.appendChild(spot); sparks(spot); spot.remove();
-    if (done.length >= it.lines.length) finishItem(k, true); else card('read', 'Cut!', it.more || 'Now the next dotted line.', null, true);
+    if (done.length < it.lines.length) return card('read', 'Cut!', `${done.length * 2} equal parts! Now cut along the next dotted line.`, null, true);
+    const ends = it.lines.flatMap(l => [[l[0], l[1]], [l[2], l[3]]]), c = [ends.reduce((t, p) => t + p[0], 0) / ends.length, ends.reduce((t, p) => t + p[1], 0) / ends.length], R = d(c, ends[0]);
+    const angs = ends.map(p => Math.atan2(p[1] - c[1], p[0] - c[0])).sort((x, y) => x - y);      // a number pops onto every piece, one by one
+    st.busy = true; card('read', 'Count the pieces!', 'How many equal parts are there?', null, true);
+    angs.forEach((a0, i) => setTimeout(() => { if (B.pages[P] !== pg) return; const m = (a0 + (i + 1 < angs.length ? angs[i + 1] : angs[0] + Math.PI * 2)) / 2, r = 62;
+      const chip = document.createElement('div'); chip.className = 'item cnt ok g1'; chip.textContent = i + 1; chip.style.fontSize = '30px';
+      Object.assign(chip.style, { left: px(c[0] + R * .56 * Math.cos(m) - r), top: py(c[1] + R * .56 * Math.sin(m) - r), width: pw(r * 2), height: ph(r * 2) }); page.appendChild(chip); pop(true);
+      card('read', 'Count the pieces!', String(i + 1), null, false); }, 2400 + i * 650));
+    setTimeout(() => { st.busy = false; if (B.pages[P] === pg) finishItem(k, true); }, 2400 + angs.length * 650 + 400);
   };
   e.addEventListener('pointerup', end); e.addEventListener('pointercancel', () => { s = null; live.setAttribute('hidden', ''); });
 }
@@ -378,7 +441,9 @@ function finishItem(k, quiet) {
   const pg = B.pages[P], it = pg.items[k], st = S(pg.n);
   st.st[k] = st.shown && st.shown[k] ? 'shown' : 'ok'; st.saying = null;
   page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => { if (it.k === 'say') { e.classList.add('ok'); sparks(e); } });
-  if (!quiet) say(CHEERS[Math.floor(Math.random() * CHEERS.length)]); setTimeout(nextItem, 700);
+  const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+  if (it.said) card('ok', cheer, it.said, null); else if (!quiet) say(cheer);                    // said = the short explanation of what the child just did
+  setTimeout(() => { if (B.pages[P] === pg) nextItem(); }, it.said ? 900 + it.said.length * 75 : 700);
 }
 pad.addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b || sel == null) return; const st = S(B.pages[P].n);
@@ -450,7 +515,11 @@ function check(k) {
   const ok = [].concat(it.a).includes(st.v[k]) && pairOk(pg, k);
   if (ok) {
     st.st[k] = 'ok'; el.className = 'item ' + it.k + ' ok'; sparks(el);
-    say(CHEERS[Math.floor(Math.random() * CHEERS.length)]); nextItem();
+    const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+    if (it.said) { card('ok', cheer, it.said, null); const last = !pg.items.some((_, n) => !st.st[n]);      // the whole answer out loud: "24 is less than 33."
+      const next = pg.items.find((_, n) => !st.st[n]);
+      setTimeout(() => { if (B.pages[P] === pg) nextItem(); }, last || (next && next.ask) ? 900 + it.said.length * 75 : 0); }
+    else { say(cheer); nextItem(); }
     return;
   }
   st.t[k] = (st.t[k] || 0) + 1; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
