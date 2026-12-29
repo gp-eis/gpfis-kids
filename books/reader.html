@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="mx7ipar7";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=mx7ipar7"></script>
+<meta charset="utf-8"><script>(function(){var V="my8tjmge";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8tjmge"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -83,11 +83,36 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 #dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 3px rgba(43,45,58,.2)}
 #dots i.done{background:#2fbf83;box-shadow:none}#dots i.now{background:#ffc531;box-shadow:0 0 0 4px rgba(255,197,49,.35)}
 #party{position:absolute;inset:0;pointer-events:none;z-index:60}
+/* weeks (user 29 Dec 2026): a book opens on its four weeks; a week = its lesson video, then its pages */
+#stage.menu #book,#stage.menu .arrow,#stage.menu #card,#stage.menu #pad,#stage.menu #penny,#stage.menu #dots,#stage.menu #cover,#stage.menu #pen,#stage.menu #film,#stage.menu #wk{display:none}
+#weeks{position:absolute;inset:0;z-index:30}
+#weeks .head{position:absolute;left:160px;top:34px;display:flex;align-items:center;gap:26px}
+#weeks .head img{height:150px;border-radius:6px;box-shadow:0 0 0 6px #fff,0 12px 22px rgba(0,0,0,.25);transform:rotate(-4deg)}
+#weeks .head b{font-size:58px;line-height:1}#weeks .head span{display:block;font-size:30px;font-weight:500;color:#6b5a44;margin-top:8px}
+.wk{position:absolute;top:236px;width:330px;height:700px;border:0;padding:0;border-radius:44px;background:#fff;cursor:pointer;font-family:inherit;color:#2b2d3a;
+  box-shadow:0 16px 0 rgba(0,0,0,.14),0 30px 50px rgba(70,40,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.5,1);animation:drop .6s cubic-bezier(.3,1.5,.5,1) backwards}
+.wk:hover{transform:translateY(-12px) rotate(-1deg)}.wk:active{transform:translateY(6px) scale(.97)}
+@keyframes drop{from{transform:translateY(-900px) rotate(8deg)}}
+.wk .top{position:absolute;left:0;right:0;top:0;height:150px;border-radius:44px 44px 0 0;color:#fff;display:grid;place-items:center;font-size:66px;font-weight:700;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.wk .pic{position:absolute;left:55px;top:176px;width:220px;height:311px;border-radius:6px;background:#fff center/cover;box-shadow:0 0 0 6px #fff,0 10px 20px rgba(0,0,0,.28);transform:rotate(3deg)}
+.wk:nth-child(odd) .pic{transform:rotate(-3deg)}
+.wk .play{position:absolute;right:26px;top:430px;width:92px;height:92px;border-radius:50%;background:#ffc531;box-shadow:0 7px 0 #d99a00;display:grid;place-items:center;animation:bob 1.6s ease-in-out infinite}
+.wk .play::after{content:"";border-left:34px solid #2b2d3a;border-top:21px solid transparent;border-bottom:21px solid transparent;margin-left:9px}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.06)}}
+.wk .name{position:absolute;left:18px;right:18px;top:540px;height:140px;display:grid;place-items:center;font-size:34px;font-weight:600;line-height:1.12;text-align:center}
+#film{left:28px;top:274px}#film svg{width:54px;height:54px}
+#wk{position:absolute;left:984px;top:34px;height:84px;padding:0 34px;border-radius:999px;color:#fff;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;box-shadow:0 8px 0 rgba(0,0,0,.14);white-space:nowrap}
+#wk i{font-style:normal;font-weight:500;font-size:28px;opacity:.95}
+#vid{position:absolute;inset:0;z-index:70;background:rgba(30,22,10,.82);display:grid;place-items:center}
+#vid video{width:1280px;height:720px;border-radius:28px;background:#000;box-shadow:0 0 0 12px #fff,0 30px 80px rgba(0,0,0,.5);margin-top:-70px}
+#vid .go{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);height:96px;padding:0 54px;border:0;border-radius:999px;background:linear-gradient(#3fd193,#22a96f);color:#fff;font:700 40px Fredoka;box-shadow:0 9px 0 #178a58;cursor:pointer;white-space:nowrap}
+#vid .go:active{transform:translateX(-50%) translateY(5px);box-shadow:0 4px 0 #178a58}
 </style>
 <div id="rot">
 <div class="bg"></div><div class="veil"></div>
 <div id="stage">
   <button class="btn" id="home" aria-label="Back to the street"><svg viewBox="0 0 100 100"><path d="M16 50 L50 18 L84 50 L84 86 L60 86 L60 62 L40 62 L40 86 L16 86 Z" fill="#2b2d3a"/></svg></button>
+  <button class="btn" id="film" aria-label="Watch the video again" hidden><svg viewBox="0 0 100 100"><rect x="12" y="24" width="56" height="52" rx="10" fill="#2b2d3a"/><path d="M68 44 L90 30 L90 70 L68 56 Z" fill="#2b2d3a"/><path d="M34 38 L52 50 L34 62 Z" fill="#ffc531"/></svg></button>
   <button class="btn" id="pen" aria-label="Crayon" hidden><svg viewBox="0 0 100 100"><path d="M24 76 L66 22 L80 33 L38 87 L20 92 Z" fill="#ff7d55"/><path d="M66 22 L72 14 L86 25 L80 33 Z" fill="#2b2d3a"/></svg></button>
   <button class="btn" id="snd" aria-label="Sound"><svg viewBox="0 0 100 100"><path d="M16 38 L34 38 L58 16 L58 84 L34 62 L16 62 Z" fill="#2b2d3a"/><path d="M70 32 Q82 50 70 68 M80 22 Q98 50 80 78" stroke="#2b2d3a" stroke-width="8" fill="none" stroke-linecap="round"/></svg></button>
   <button class="arrow" id="prev" aria-label="Previous page">‹</button>
@@ -99,12 +124,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
     <div class="row"><button class="ko" id="ko" hidden>가</button><button class="again" id="again">▶ Hear it again</button><button class="done" id="done" hidden>I’m done!</button></div></div>
   <div id="pad" hidden></div>
   <img id="penny" src="../lgr/art/mates/penny/mate-idle.webp" alt="Penny">
+  <div id="wk" hidden></div>
+  <div id="weeks" hidden></div>
+  <div id="vid" hidden><video playsinline controls></video><button class="go">Go to the pages ›</button></div>
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=mx7ipar7"></script>
-<script src="../kit/voice.js?v=mx7ipar7"></script>
-<script src="../kit/turn.js?v=mx7ipar7"></script>
+<script src="../voice/clips.js?v=my8tjmge"></script>
+<script src="../kit/voice.js?v=my8tjmge"></script>
+<script src="../kit/turn.js?v=my8tjmge"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -121,8 +149,11 @@ function start() {
   B = window.BOOK; [tx, ty, tw, th] = B.trim; document.title = 'GPFIS · ' + B.title + ' ' + B.number; $('#cover').src = id + '/pages/0.webp';
   $('#dots').innerHTML = B.pages.map(p => p.items || p.draw ? `<i data-n="${p.n}"></i>` : '').join('');
   const q = new URLSearchParams(location.search), want = +q.get('p');   // ?p=12 opens printed page 12 of the PDF
-  const at0 = Math.max(0, B.pages.findIndex(p => p.n === want));
-  show(at0, 0);
+  ALL = B.pages;
+  if (B.weeks) {                        // ?w=3 opens week 3; ?p=12 opens that page inside its week; otherwise the four weeks
+    const w = B.weeks.find(x => x.n === +q.get('w')) || (q.get('p') != null && B.weeks.find(x => want >= x.from && want <= x.to));
+    if (w) openWeek(w, want, !!q.get('p') || q.get('novideo') != null); else if (q.get('p') != null) show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0); else weeksMenu();
+  } else show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0);
   // ?try=7,7,6 types those answers one after another (for checking pictures only)
   if (q.get('try')) setTimeout(() => q.get('try').split(',').forEach((v, i) => setTimeout(() => {
     if (sel == null) return; const it = B.pages[P].items[sel]; if (it.k !== 'num' && it.k !== 'cmp') return;
@@ -130,11 +161,40 @@ function start() {
     else { [...v].forEach(d => pad.querySelector(`[data-d="${d}"]`).click()); pad.querySelector('[data-x="go"]').click(); }
   }, i * 150)), 900);
 }
+/* ---------- weeks ---------- */
+let ALL, WEEK = null;
+function pop(up) { try { const c = pop.c || (pop.c = new (window.AudioContext || window.webkitAudioContext)()), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(up ? 320 : 520, t); o.frequency.exponentialRampToValueAtTime(up ? 760 : 260, t + .16); g.gain.setValueAtTime(sound ? .22 : 0, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + .24); } catch (e) {} }
+function weeksMenu() {
+  WEEK = null; Voice.stop && Voice.stop(); stage.classList.add('menu'); $('#film').hidden = true; $('#wk').hidden = true; pad.hidden = true;
+  const m = $('#weeks'); m.hidden = false;
+  m.innerHTML = `<div class="head"><img src="${id}/pages/0.webp" alt=""><div><b>${B.title} ${B.number || ''}</b><span>Pick a week!</span></div></div>` +
+    B.weeks.map((w, i) => `<button class="wk" data-w="${w.n}" style="left:${68 + i * 357}px;animation-delay:${i * .09}s" aria-label="Week ${w.n}: ${w.title}">
+      <span class="top" style="background:${w.color}">Week ${w.n}</span><span class="pic" style="background-image:url(${id}/pages/${w.from}.webp)"></span><span class="play"></span><span class="name">${w.title}</span></button>`).join('');
+  m.querySelectorAll('.wk').forEach(b => b.onclick = () => { pop(true); openWeek(B.weeks.find(w => w.n === +b.dataset.w)); });
+  if (sound) say('Pick a week!');
+}
+function openWeek(w, wantPage, noVideo) {
+  WEEK = w; B.pages = ALL.filter(p => p.n >= w.from && p.n <= w.to);
+  $('#weeks').hidden = true; stage.classList.remove('menu'); $('#film').hidden = !w.video;
+  const t = $('#wk'); t.hidden = false; t.style.background = w.color; t.innerHTML = `Week ${w.n}<i>${w.title}</i>`;
+  $('#dots').innerHTML = B.pages.map(p => p.items || p.draw ? `<i data-n="${p.n}"></i>` : '').join('');
+  const at = Math.max(0, B.pages.findIndex(p => p.n === wantPage));
+  if (w.video && !noVideo) { show(at, 0, true); playVideo(() => say(lastSay)); } else show(at, 0);
+}
+function playVideo(after) {
+  const box = $('#vid'), v = box.querySelector('video'); Voice.stop && Voice.stop(); clearInterval(talkT);
+  v.src = id + '/' + WEEK.video; v.muted = !sound; box.hidden = false; v.play().catch(() => {});
+  const end = () => { v.pause(); v.removeAttribute('src'); v.load(); box.hidden = true; v.onended = null; pop(true); after && after(); };
+  v.onended = end; box.querySelector('.go').onclick = end;
+}
+$('#film').onclick = () => playVideo();
 /* page → screen position (percent of the trimmed page) */
 let tx, ty, tw, th;
 const px = x => (x - tx) / tw * 100 + '%', py = y => (y - ty) / th * 100 + '%', pw = w => w / tw * 100 + '%', ph = h => h / th * 100 + '%';
 
-function show(i, dir) {
+function show(i, dir, quiet) {
   if (i < 0 || i >= B.pages.length) return;
   page.className = dir > 0 ? 'out-l' : dir < 0 ? 'out-r' : '';
   setTimeout(() => {
@@ -155,8 +215,8 @@ function show(i, dir) {
     document.querySelectorAll('#dots i').forEach(d => { d.classList.toggle('now', +d.dataset.n === pg.n); d.classList.toggle('done', !!(state[d.dataset.n] || {}).done); });
     pad.hidden = true;
     $('#done').hidden = !pg.draw || S(pg.n).done || !!pg.items;
-    if (S(pg.n).done && pg.right) card('ok', 'You did it!', pg.right, pg.ko);
-    else card('read', pg.items ? (pg.items.some(t => t.k === 'say' || t.say || t.says) ? 'Let’s speak!' : 'Let’s try!') : pg.draw ? 'Let’s draw!' : i === 0 ? 'Book ' + (B.number || 1) : 'Listen', pg.say || '', null, true);
+    if (S(pg.n).done && pg.right) card('ok', 'You did it!', pg.right, pg.ko, !quiet);
+    else card('read', pg.items ? (pg.items.some(t => t.k === 'say' || t.say || t.says) ? 'Let’s speak!' : 'Let’s try!') : pg.draw ? 'Let’s draw!' : pg.n === 0 ? 'Book ' + (B.number || 1) : 'Listen', pg.say || '', null, !quiet);
     page.className = dir ? (dir > 0 ? 'out-r' : 'out-l') : '';
     requestAnimationFrame(() => requestAnimationFrame(() => { page.className = pg.draw && pen ? 'pen' : ''; }));
     if (pg.items) { const first = pg.items.findIndex((_, k) => !S(pg.n).st[k]); if (first >= 0 && !S(pg.n).done && (pg.items[first].k === 'num' || pg.items[first].k === 'cmp')) setTimeout(() => pick(first, true), 500); }   // speaking pages wait for the child's tap, so Penny can finish her line
@@ -183,7 +243,7 @@ $('#again').onclick = () => say(lastSay);
 $('#ko').onclick = () => { $('#kotext').hidden = false; say(lastKo, 'ko-KR'); };
 $('#snd').onclick = e => { sound = !sound; e.currentTarget.classList.toggle('off', !sound); Voice.mute(!sound); };
 $('#prev').onclick = () => show(P - 1, -1); $('#next').onclick = () => show(P + 1, 1);
-$('#home').onclick = () => { location.href = '../demo/street.html'; };
+$('#home').onclick = () => { if (WEEK && B.weeks) { pop(false); B.pages = ALL; weeksMenu(); } else location.href = '../demo/street.html'; };   // inside a week: back to the four weeks
 /* swipe */
 let sx = null; page.addEventListener('pointerdown', e => { if (!pen) sx = { x: e.clientX, y: e.clientY }; });
 addEventListener('pointerup', e => { if (sx) { const d = Turn.dx(e, sx); if (Math.abs(d) > 80) show(P + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); } sx = null; });

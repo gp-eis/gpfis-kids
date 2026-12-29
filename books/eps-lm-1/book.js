@@ -10,6 +10,14 @@
    hint (after a wrong try), and per-item why (shown if the child needs the answer after two tries). ko = Korean line (가 button). */
 window.BOOK = {
   id: 'eps-lm-1', title: 'Literacy and Math', number: 1, month: 'March',
+  /* The book is printed in four weeks (the "Week N" mark on its pages); each week opens with its lesson video
+     (made in cest-la-vie/video, copied to videos/week-N.mp4). from/to = page numbers n below. User, 29 Dec 2026. */
+  weeks: [
+    { n: 1, title: 'Dividing into Equal Parts', from: 5, to: 10, video: 'videos/week-1.mp4', color: '#1f9d94' },
+    { n: 2, title: 'Repeated Addition', from: 11, to: 16, video: 'videos/week-2.mp4', color: '#3b82c4' },
+    { n: 3, title: 'Tens and Ones', from: 17, to: 22, video: 'videos/week-3.mp4', color: '#6b4fa8' },
+    { n: 4, title: 'Patterns', from: 23, to: 31, video: 'videos/week-4.mp4', color: '#4faa5f' },
+  ],
   pageSize: [1563, 2145], trim: [78, 78, 1406, 1989],   // the trim box the printer's corner marks point to, in page pixels
   pages: [
     { n: 0, say: 'Literacy and Math, book one! Let’s open it.' },
