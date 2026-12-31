@@ -43,7 +43,7 @@
     return new Promise(res => {
       if (!('speechSynthesis' in window)) return res();
       const u = new SpeechSynthesisUtterance(text.replace(/×/g, ' times ').replace(/</g, ' less than ').replace(/>/g, ' greater than '));
-      u.lang = o.lang || 'en-US'; u.pitch = PITCH[o.who] || 1.3; u.rate = o.slow ? .7 : 1;
+      u.lang = o.lang || 'en-US'; u.pitch = PITCH[o.who] || 1.3; u.rate = o.rate || (o.slow ? .7 : 1);
       const end = () => { if (o.onWord && word === o.onWord) finish(); res(); }; u.onend = end; u.onerror = end;
       let own = false; const t0 = performance.now(), est = (350 + text.length * 68) / u.rate;
       u.onboundary = e => { if (e.name && e.name !== 'word') return; own = true; if (word === o.onWord && o.onWord) o.onWord(Math.max(0, u.text.slice(0, e.charIndex).trim().split(/\s+/).filter(Boolean).length)); };
@@ -61,7 +61,7 @@
       const who = o.who || 'penny';
       if ((o.lang || 'en-US') !== 'en-US' || !V.has(text, who)) return synth(text, { ...o, who });
       return new Promise(res => {
-        done = res; a.src = here + 'voice/' + who + '/' + id(text) + '.mp3'; a.playbackRate = o.slow ? .78 : 1;
+        done = res; a.src = here + 'voice/' + who + '/' + id(text) + '.mp3'; a.playbackRate = o.rate || (o.slow ? .78 : 1);   // rate (optional): the story's three speeds
         follow(text, o.onWord, () => a.duration ? Math.min(.999, a.currentTime / a.duration) : 0);
         const p = a.play(); if (p) p.catch(() => { done = null; synth(text, { ...o, who }).then(res); });
       });

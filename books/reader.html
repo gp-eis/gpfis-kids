@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="my8wdiuk";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=my8wdiuk"></script>
+<meta charset="utf-8"><script>(function(){var V="myb1x1hn";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=myb1x1hn"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -136,6 +136,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 #weeks .head b{font-size:58px;line-height:1}#weeks .head span{display:block;font-size:30px;font-weight:500;color:#6b5a44;margin-top:8px}
 .wk{position:absolute;top:236px;width:330px;height:700px;border:0;padding:0;border-radius:44px;background:#fff;cursor:pointer;font-family:inherit;color:#2b2d3a;
   box-shadow:0 16px 0 rgba(0,0,0,.14),0 30px 50px rgba(70,40,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.5,1);animation:drop .6s cubic-bezier(.3,1.5,.5,1) backwards}
+.wk.part{width:432px}.wk.part .top{font-size:50px}.wk.part .pic{left:96px;width:240px;height:341px;top:172px}.wk.part .name{font-size:38px}
 .wk:hover{transform:translateY(-12px) rotate(-1deg)}.wk:active{transform:translateY(6px) scale(.97)}
 @keyframes drop{from{transform:translateY(-900px) rotate(8deg)}}
 .wk .top{position:absolute;left:0;right:0;top:0;height:150px;border-radius:44px 44px 0 0;color:#fff;display:grid;place-items:center;font-size:66px;font-weight:700;text-shadow:0 4px 0 rgba(0,0,0,.15)}
@@ -145,7 +146,43 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 .wk .play::after{content:"";border-left:34px solid #2b2d3a;border-top:21px solid transparent;border-bottom:21px solid transparent;margin-left:9px}
 @keyframes bob{50%{transform:translateY(-8px) scale(1.06)}}
 .wk .name{position:absolute;left:18px;right:18px;top:540px;height:140px;display:grid;place-items:center;font-size:34px;font-weight:600;line-height:1.12;text-align:center}
-#film{left:28px;top:274px}#film svg{width:54px;height:54px}
+#film{left:28px;top:274px}#storyBtn{left:28px;top:404px}#storyBtn svg{width:56px;height:56px}#stage.menu #storyBtn,#stage.menu #story{display:none}
+/* the story of a GPFIS Book page: listen at three speeds, each word lights up as it is read, tap a word for its Korean meaning */
+#story{position:absolute;inset:0;z-index:40;background:rgba(60,40,10,.45)}
+#story .pan{position:absolute;left:60px;top:40px;right:60px;bottom:40px;background:#fffaf0;border-radius:44px;box-shadow:0 0 0 10px #fff,0 30px 60px rgba(70,40,0,.4)}
+#story .x{position:absolute;right:22px;top:22px;width:76px;height:76px;border-radius:50%;border:0;background:#f0e6d6;font:700 34px Fredoka;color:#2b2d3a;cursor:pointer}
+#story .left{position:absolute;left:36px;top:36px;width:330px;bottom:36px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+#story .left img{width:100%;height:300px;object-fit:contain;border-radius:22px;background:#fff}
+#story .spd{font-size:30px;text-align:center;color:#6b5a44;margin-top:4px}
+#story .left button{height:92px;border:0;border-radius:26px;font:700 36px Fredoka;color:#fff;cursor:pointer;display:flex;align-items:center;gap:16px;padding:0 26px;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .15s}
+#story .left button i{font-style:normal;font-size:44px}#story .left button:active{transform:translateY(5px)}
+#story .s1{background:#4faa5f}#story .s2{background:#3b82c4}#story .s3{background:#e0608f}
+#story .left button.on{box-shadow:0 0 0 6px #ffc531,0 8px 0 rgba(0,0,0,.18)}
+#story .tip{font-size:24px;text-align:center;color:#6b5a44;margin-top:auto}
+#story .txt{position:absolute;left:410px;top:44px;right:120px;bottom:120px;overflow:auto;font-size:34px;line-height:1.52;color:#2b2d3a;font-weight:500}
+#story .txt h2{margin:0 0 6px;font-size:52px;color:#e8492e}#story .txt p{margin:0 0 16px}
+#story .sw{border-radius:10px;padding:1px 3px;cursor:pointer;transition:background .12s}
+#story .sw.key{color:#e8492e;font-weight:700}#story .sw.key2{color:#2b6fb5;font-weight:700}
+#story .sw.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066}#story .sw.tap{background:#bfe3ff;box-shadow:0 0 0 3px #bfe3ff}
+/* the highlight runs on the book itself (user, 30 Dec 2026): the story block of the printed page, large, with a box over every printed word */
+#story.onpage .left{width:270px}#story.onpage .left img{display:none}#story.onpage .txt{left:340px;top:112px;right:36px;bottom:auto;overflow:visible}
+#story .pg{position:relative;width:100%;background:#fff center/100% 100% no-repeat;border-radius:34px;box-shadow:0 0 0 6px #fff,0 10px 30px rgba(70,40,0,.2)}
+#story .pg[hidden]{display:none}#story .tabs{position:absolute;left:0;top:-78px;display:flex;gap:14px}#story .tabs button{width:64px;height:64px;border-radius:50%;border:0;background:#f0e6d6;font:700 32px Fredoka;color:#6b5a44;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.14)}#story .tabs button.on{background:#ffc531;color:#2b2d3a}
+#story .pg .sw{position:absolute;padding:0;border-radius:9px;mix-blend-mode:multiply}
+#story .pg .sw.on{background:#ffd84a;box-shadow:0 0 0 4px #ffd84a}#story .pg .sw.tap{background:#a9d8ff;box-shadow:0 0 0 4px #a9d8ff}
+/* zoom in on the page (user chose option 1, 30 Dec 2026): a page with `focus: [x, y, w, h]` (page pixels) glides in close to its activity; the page itself is scaled, so every answer box and guide grows with it */
+#book{transition:left .45s,top .45s,width .45s,height .45s}
+#stage.zoomed #book{left:150px;top:150px;width:1010px;height:720px;overflow:hidden;border-radius:18px;box-shadow:0 0 0 10px #fff,0 30px 60px rgba(70,40,0,.35);perspective:none}
+#stage.zoomed #page{inset:auto;left:0;top:0;width:658px;height:930px;transform-origin:0 0;box-shadow:none;border-radius:0}
+#stage.zoomed #card{left:1190px;width:316px;padding:22px 24px}#stage.zoomed #card h2{font-size:40px}#stage.zoomed #card p{font-size:26px}
+#stage.zoomed #pad{left:1190px;top:500px;width:316px}#stage.zoomed #penny{left:1310px;top:710px;height:300px}
+#stage.zoomed #prev{top:700px}#stage.zoomed #next{left:1180px;top:880px}#stage.zoomed #dots{left:655px}
+#zoomBtn{left:28px;top:534px}#zoomBtn svg{width:56px;height:56px}#stage.menu #zoomBtn{display:none}
+#kob{position:absolute;z-index:3;transform:translate(-50%,-100%);background:#2b2d3a;color:#fff;border-radius:18px;padding:10px 20px;font:600 30px 'Noto Sans KR',Fredoka,sans-serif;white-space:nowrap;box-shadow:0 8px 0 rgba(0,0,0,.2);animation:pop .25s}
+#kob b{color:#ffc531;margin-right:12px;font-family:Fredoka}
+#kob::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top-color:#2b2d3a}
+#story .go{position:absolute;right:36px;bottom:30px;height:76px;padding:0 34px;border:0;border-radius:999px;background:#ffc531;font:700 32px Fredoka;color:#2b2d3a;cursor:pointer;box-shadow:0 7px 0 #d99a00}
+.item.num.word{font-size:25px;font-weight:700;color:#2b6fb5}.item.num.word.small,.item.num.word.small.ok,.item.num.word.small.right{font-size:17px!important}#pad.tiles.words button{height:92px;font-size:32px}#pad.tiles.long{grid-template-columns:1fr}#pad.tiles.long button{height:62px;font-size:24px;line-height:1.05;padding:0 10px}#stage.zoomed.longpad #penny{top:800px;height:215px}#film svg{width:54px;height:54px}
 #wk{position:absolute;left:984px;top:34px;height:84px;padding:0 34px;border-radius:999px;color:#fff;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;box-shadow:0 8px 0 rgba(0,0,0,.14);white-space:nowrap}
 #wk i{font-style:normal;font-weight:500;font-size:28px;opacity:.95}
 #vid{position:absolute;inset:0;z-index:70;background:rgba(30,22,10,.82);display:grid;place-items:center}
@@ -172,13 +209,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <img id="penny" src="../lgr/art/mates/penny/mate-idle.webp" alt="Penny">
   <div id="wk" hidden></div>
   <div id="weeks" hidden></div>
+  <button class="btn" id="storyBtn" aria-label="Read the story" hidden><svg viewBox="0 0 100 100"><path d="M50 26 C38 16 22 16 12 22 V80 C22 74 38 74 50 84 C62 74 78 74 88 80 V22 C78 16 62 16 50 26 Z" fill="#2b2d3a"/><path d="M50 26 V84" stroke="#ffc531" stroke-width="5"/></svg></button>
+  <button class="btn" id="zoomBtn" aria-label="Make the activity bigger or smaller" hidden><svg viewBox="0 0 100 100"><circle cx="44" cy="44" r="24" fill="none" stroke="#2b2d3a" stroke-width="9"/><path d="M62 62 L84 84" stroke="#2b2d3a" stroke-width="11" stroke-linecap="round"/><path d="M34 44 H54 M44 34 V54" stroke="#ffc531" stroke-width="7" stroke-linecap="round"/></svg></button>
+  <div id="story" hidden><div class="pan">
+    <button class="x" aria-label="Close">✕</button>
+    <div class="left"><img alt=""><b class="spd">Pick a speed!</b>
+      <button data-r="0.72" class="s1"><i>🐢</i>Slow</button><button data-r="1" class="s2"><i>🚶</i>Normal</button><button data-r="1.3" class="s3"><i>🚀</i>Fast</button>
+      <span class="tip">Tap a word to see it in Korean.</span></div>
+    <div class="txt"></div><div id="kob" hidden></div>
+    <button class="go">Now the questions ›</button></div></div>
   <div id="vid" hidden><video playsinline controls></video><button class="go">Go to the pages ›</button></div>
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=my8wdiuk"></script>
-<script src="../kit/voice.js?v=my8wdiuk"></script>
-<script src="../kit/turn.js?v=my8wdiuk"></script>
+<script src="../voice/clips.js?v=myb1x1hn"></script>
+<script src="../kit/voice.js?v=myb1x1hn"></script>
+<script src="../kit/turn.js?v=myb1x1hn"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -196,7 +242,10 @@ function start() {
   $('#dots').innerHTML = B.pages.map(p => p.items || p.draw ? `<i data-n="${p.n}"></i>` : '').join('');
   const q = new URLSearchParams(location.search), want = +q.get('p');   // ?p=12 opens printed page 12 of the PDF
   ALL = B.pages;
-  if (B.weeks) {                        // ?w=3 opens week 3; ?p=12 opens that page inside its week; otherwise the four weeks
+  if (B.parts) {                        // a book of three programmes: ?part=math&w=2 opens that week; ?part=math its four weeks; otherwise the three programmes
+    const pt = B.parts.find(x => x.id === q.get('part')), w = pt && pt.weeks.find(x => x.n === +q.get('w'));
+    if (pt) { PART = pt; B.weeks = pt.weeks; if (w) openWeek(w, want, !!q.get('p') || q.get('novideo') != null); else weeksMenu(); } else partsMenu();
+  } else if (B.weeks) {                        // ?w=3 opens week 3; ?p=12 opens that page inside its week; otherwise the four weeks
     const w = B.weeks.find(x => x.n === +q.get('w')) || (q.get('p') != null && B.weeks.find(x => want >= x.from && want <= x.to));
     if (w) openWeek(w, want, !!q.get('p') || q.get('novideo') != null); else if (q.get('p') != null) show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0); else weeksMenu();
   } else show(Math.max(0, B.pages.findIndex(p => p.n === want)), 0);
@@ -204,26 +253,36 @@ function start() {
   if (q.get('try')) setTimeout(() => q.get('try').split(',').forEach((v, i) => setTimeout(() => { if (sel != null) answer(v, null, null); }, i * 150)), 900);
 }
 /* ---------- weeks ---------- */
-let ALL, WEEK = null;
+let ALL, WEEK = null, PART = null;
 function pop(up) { try { const c = pop.c || (pop.c = new (window.AudioContext || window.webkitAudioContext)()), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
   o.type = 'sine'; o.frequency.setValueAtTime(up ? 320 : 520, t); o.frequency.exponentialRampToValueAtTime(up ? 760 : 260, t + .16); g.gain.setValueAtTime(sound ? .22 : 0, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + .24); } catch (e) {} }
 function weeksMenu() {
   WEEK = null; $('#tray').innerHTML = ''; Voice.stop && Voice.stop(); stage.classList.add('menu'); $('#film').hidden = true; $('#wk').hidden = true; pad.hidden = true;
   const m = $('#weeks'); m.hidden = false;
-  m.innerHTML = `<div class="head"><img src="${id}/pages/0.webp" alt=""><div><b>${B.title} ${B.number || ''}</b><span>Pick a week!</span></div></div>` +
+  m.innerHTML = `<div class="head"><img src="${id}/pages/${PART ? PART.cover : 0}.webp" alt=""><div><b>${PART ? PART.title : B.title + ' ' + (B.number || '')}</b><span>${PART ? PART.theme + ' · ' : ''}Pick a week!</span></div></div>` +
     B.weeks.map((w, i) => `<button class="wk" data-w="${w.n}" style="left:${68 + i * 357}px;animation-delay:${i * .09}s" aria-label="Week ${w.n}: ${w.title}">
-      <span class="top" style="background:${w.color}">Week ${w.n}</span><span class="pic" style="background-image:url(${id}/pages/${w.from}.webp)"></span><span class="play"></span><span class="name">${w.title}</span></button>`).join('');
+      <span class="top" style="background:${w.color}">Week ${w.n}</span><span class="pic" style="background-image:url(${id}/pages/${w.pages ? w.pages[0] : w.from}.webp)"></span>${w.video ? '<span class="play"></span>' : ''}<span class="name">${w.title}</span></button>`).join('');
   m.querySelectorAll('.wk').forEach(b => b.onclick = () => { pop(true); openWeek(B.weeks.find(w => w.n === +b.dataset.w)); });
   if (sound) say('Pick a week!');
 }
+/* a book with parts (the GPFIS Book): Start PBL, Let's Go Readers, Fresh Math, then that programme's four weeks */
+function partsMenu() {
+  PART = null; WEEK = null; B.weeks = null; B.pages = ALL; $('#tray').innerHTML = ''; Voice.stop && Voice.stop(); stage.classList.add('menu'); $('#film').hidden = true; $('#wk').hidden = true; pad.hidden = true;
+  const m = $('#weeks'); m.hidden = false;
+  m.innerHTML = `<div class="head"><img src="${id}/pages/0.webp" alt=""><div><b>${B.title} ${B.number || ''}</b><span>What shall we do?</span></div></div>` +
+    B.parts.map((p, i) => `<button class="wk part" data-p="${p.id}" style="left:${84 + i * 468}px;animation-delay:${i * .09}s" aria-label="${p.title}: ${p.theme}">
+      <span class="top" style="background:${p.color}">${p.title}</span><span class="pic" style="background-image:url(${id}/pages/${p.cover}.webp)"></span><span class="name">${p.theme}</span></button>`).join('');
+  m.querySelectorAll('.wk').forEach(b => b.onclick = () => { pop(true); PART = B.parts.find(p => p.id === b.dataset.p); B.weeks = PART.weeks; weeksMenu(); });
+  if (sound) say('What shall we do?');
+}
 function openWeek(w, wantPage, noVideo) {
-  WEEK = w; B.pages = ALL.filter(p => p.n >= w.from && p.n <= w.to);
+  WEEK = w; B.pages = w.pages ? w.pages.map(n => ALL.find(p => p.n === n)).filter(Boolean) : ALL.filter(p => p.n >= w.from && p.n <= w.to);
   $('#weeks').hidden = true; stage.classList.remove('menu'); $('#film').hidden = !w.video;
   const t = $('#wk'); t.hidden = false; t.style.background = w.color; t.innerHTML = `Week ${w.n}<i>${w.title}</i>`;
   $('#dots').innerHTML = B.pages.map(p => p.items || p.draw ? `<i data-n="${p.n}"></i>` : '').join('');
   const at = Math.max(0, B.pages.findIndex(p => p.n === wantPage));
-  if (w.video && !noVideo) { show(at, 0, true); playVideo(() => say(lastSay)); } else show(at, 0);
+  if (w.video && !noVideo) { show(at, 0, true); playVideo(() => { const pg = B.pages[P]; if (pg && pg.story && !S(pg.n).read) openStory(pg); else say(lastSay); }); } else show(at, 0);   // a story page: the video hands over to the reading
 }
 function playVideo(after) {
   const box = $('#vid'), v = box.querySelector('video'); Voice.stop && Voice.stop(); clearInterval(talkT);
@@ -232,12 +291,68 @@ function playVideo(after) {
   v.onended = end; box.querySelector('.go').onclick = end;
 }
 $('#film').onclick = () => playVideo();
+/* ---------- story (GPFIS Book): three speeds, moving highlight, Korean on tap ---------- */
+let storyRun = 0;
+function openStory(pg) {
+  const st = pg.story, box = $('#story'), txt = box.querySelector('.txt'); Voice.stop && Voice.stop(); clearInterval(talkT); storyRun++;
+  box.querySelector('img').src = id + '/' + st.pic; $('#kob').hidden = true; box.querySelectorAll('.left button').forEach(b => b.classList.remove('on'));
+  let n = 0; const mark = t => t.split(/(\s+)/).map(w => /^\s*$/.test(w) ? w : `<span class="sw${st.red && st.red.includes(strip(w)) ? ' key' : st.blue && st.blue.includes(strip(w)) ? ' key2' : ''}" data-n="${n++}">${w}</span>`).join('');
+  const Z = st.zoom; box.classList.toggle('onpage', !!Z);
+  if (Z) {                                                   // the printed page's own story block; each word's box comes from the PDF, evened out line by line
+    const toks = [st.title, ...st.paras].join(' ').split(/\s+/), ZB = Array.isArray(Z) ? Z : [Z]; let n0 = 0;   // a long reading comes in blocks (zoom: [block, block]); one block is shown at a time and it turns by itself as the reading goes on
+    txt.innerHTML = (ZB.length > 1 ? '<div class="tabs">' + ZB.map((_, b) => `<button data-b="${b}">${b + 1}</button>`).join('') + '</div>' : '') + ZB.map((Zb, b) => {
+      const W = Zb.words.map(w => w.slice()), [bx, by, bw, bh] = Zb.box;
+      for (let i = 0, j; i < W.length; i = j) { j = i + 1; while (j < W.length && Math.abs(W[j][1] + W[j][3] - W[i][1] - W[i][3]) < 13 && W[j][0] > W[j - 1][0]) j++;
+        const line = W.slice(i, j), top = Math.min(...line.map(w => w[1])) - 3, bot = Math.max(...line.map(w => w[1] + w[3])) + 3; line.forEach(w => { w[1] = top; w[3] = bot - top; }); }
+      const h = `<div class="pg" data-b="${b}" ${b ? 'hidden' : ''} style="aspect-ratio:${bw}/${bh};background-image:url(${id}/${Zb.pic})">` + W.map(([x, y, w, h], i) =>
+        `<span class="sw" data-n="${n0 + i}" data-w="${(toks[n0 + i] || '').replace(/"/g, '&quot;')}" style="left:${((x - bx - 3) / bw * 100).toFixed(2)}%;top:${((y - by) / bh * 100).toFixed(2)}%;width:${((w + 6) / bw * 100).toFixed(2)}%;height:${(h / bh * 100).toFixed(2)}%"></span>`).join('') + '</div>';
+      n0 += W.length; return h; }).join('');
+  } else txt.innerHTML = `<h2>${mark(st.title)}</h2>` + st.paras.map(p => `<p>${mark(p)}</p>`).join('');
+  txt.scrollTop = 0;
+  box.hidden = false; S(pg.n).read = true; if (sound) Voice.say('Pick a speed!', { who: 'penny' });
+  const sw = [...txt.querySelectorAll('.sw')];
+  const turn = b => { txt.querySelectorAll('.pg').forEach(p => p.hidden = +p.dataset.b !== b); txt.querySelectorAll('.tabs button').forEach(t => t.classList.toggle('on', +t.dataset.b === b)); $('#kob').hidden = true; }, blockOf = e => +e.parentNode.dataset.b;
+  if (Z) turn(0);
+  const read = async rate => {                               // sentence by sentence, so the lit word keeps up with the voice
+    const my = ++storyRun; $('#kob').hidden = true; let at = 0;
+    for (const part of [st.title, ...st.paras]) for (const sen of part.match(/[^.!?]+[.!?]+[”"’']*\s*|[^.!?]+$/g) || []) {
+      const len = sen.trim().split(/\s+/).length, from = at; at += len; if (my !== storyRun) return;
+      if (Z) { if (sw[from] && sw[from].parentNode.hidden) turn(blockOf(sw[from])); } else sw[from] && sw[from].scrollIntoView({ block: 'nearest' });
+      await Voice.say(sen.trim(), { who: 'penny', rate, onWord: i => { if (my === storyRun) sw.forEach((e, k) => e.classList.toggle('on', i >= 0 && k === from + i)); } });
+      if (my !== storyRun) return; await new Promise(r => setTimeout(r, rate < 1 ? 420 : 220));
+    }
+    sw.forEach(e => e.classList.remove('on')); box.querySelectorAll('.left button').forEach(b => b.classList.remove('on'));
+  };
+  box.querySelectorAll('.left button').forEach(b => b.onclick = () => { pop(true); box.querySelectorAll('.left button').forEach(o => o.classList.toggle('on', o === b)); read(+b.dataset.r); });
+  txt.onclick = e => { const tb = e.target.closest('.tabs button'); if (tb) { storyRun++; Voice.stop && Voice.stop(); sw.forEach(x => x.classList.remove('on', 'tap')); box.querySelectorAll('.left button').forEach(b => b.classList.remove('on')); pop(true); return turn(+tb.dataset.b); }
+    const w = e.target.closest('.sw'); if (!w) { $('#kob').hidden = true; return; }       // a word: stop reading, say it, show the Korean
+    storyRun++; sw.forEach(x => x.classList.remove('on', 'tap')); box.querySelectorAll('.left button').forEach(b => b.classList.remove('on'));
+    const i = +w.dataset.n, word1 = e => strip(e.dataset.w || e.textContent), two = (a, b) => a && b ? word1(a) + ' ' + word1(b) : '', ph = [[two(sw[i - 1], w), i - 1], [two(w, sw[i + 1]), i]].find(x => st.phrases && st.phrases[x[0]]);
+    const word = ph ? ph[0] : word1(w), ko = ph ? st.phrases[ph[0]] : st.ko[word]; (ph ? [sw[ph[1]], sw[ph[1] + 1]] : [w]).forEach(x => x.classList.add('tap'));
+    const k = $('#kob'), r = w.getBoundingClientRect(), pr = box.querySelector('.pan').getBoundingClientRect(), sc = pr.width / box.querySelector('.pan').offsetWidth;
+    k.innerHTML = `<b>${word}</b>${ko || '…'}`; k.hidden = false; k.style.left = (r.left + r.width / 2 - pr.left) / sc + 'px'; k.style.top = (r.top - pr.top) / sc - 14 + 'px';
+    if (sound) Voice.say(word, { who: 'penny', rate: .85 }); };
+  const close = () => { storyRun++; Voice.stop && Voice.stop(); box.hidden = true; pop(true); zoom(true); say(lastSay); };
+  box.querySelector('.x').onclick = close; box.querySelector('.go').onclick = close;
+}
+/* zoom in on the activity: scale and slide the page inside its (now wide) frame so pg.focus fills it */
+let ZM = null;
+function zoom(on) {
+  const pg = B.pages[P], f = pg && (pg.focusNow || pg.focus); on = !!(on && f);   // focusNow: the part of a long page the lit blank is in (item.focus)
+  stage.classList.toggle('zoomed', on);
+  if (on) { const e = 658 / tw, k = 1010 / (f[2] * e); ZM = { k, dx: -(f[0] - tx) * e * k, dy: -(f[1] - ty) * e * k }; page.style.transform = `translate(${ZM.dx.toFixed(1)}px,${ZM.dy.toFixed(1)}px) scale(${k.toFixed(4)})`; }
+  else { ZM = null; page.style.transform = ''; }
+}
+$('#zoomBtn').onclick = () => { pop(true); zoom(!ZM); };
+const strip = w => w.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+$('#storyBtn').onclick = () => openStory(B.pages[P]);
 /* page → screen position (percent of the trimmed page) */
 let tx, ty, tw, th;
 const px = x => (x - tx) / tw * 100 + '%', py = y => (y - ty) / th * 100 + '%', pw = w => w / tw * 100 + '%', ph = h => h / th * 100 + '%';
 
 function show(i, dir, quiet) {
   if (i < 0 || i >= B.pages.length) return;
+  zoom(false);
   page.className = dir > 0 ? 'out-l' : dir < 0 ? 'out-r' : '';
   setTimeout(() => {
     P = i; const pg = B.pages[i]; sel = null;
@@ -247,7 +362,7 @@ function show(i, dir, quiet) {
       const st = S(pg.n), circ = (x, y, r) => [x - r, y - r, r * 2, r * 2];
       const mk = (cls, [x, y, w, h], o) => { const e = document.createElement('div'); e.className = 'item ' + cls; e.dataset.i = k; if (o != null) e.dataset.o = o;
         Object.assign(e.style, { left: px(x), top: py(y), width: pw(w), height: ph(h) }); e.onclick = ev => { ev.stopPropagation(); tapItem(k, o); }; page.appendChild(e); return e; };
-      if (it.k === 'num' || it.k === 'cmp') { const e = mk(it.k, it.k === 'num' ? [it.x, it.y, it.w, it.h] : circ(it.x, it.y, it.r)); if (st.st[k]) { e.textContent = st.v[k] || ''; e.classList.add(st.st[k]); } else ghost(e, it, st, k); if (it.h < 60) e.classList.add('tiny'); }
+      if (it.k === 'num' || it.k === 'cmp') { const e = mk(it.k, it.k === 'num' ? [it.x, it.y, it.w, it.h] : circ(it.x, it.y, it.r)); if (st.st[k]) { e.textContent = st.v[k] || ''; e.classList.add(st.st[k]); } else ghost(e, it, st, k); if (it.opts) e.classList.add('word'); if (it.small) e.classList.add('small'); else if (it.h < 60) e.classList.add('tiny'); }
       else if (it.k === 'drop') it.spots.forEach((b, j) => { const e = mk('drop round', circ(b[0], b[1], b[2]), j), f = (st.v[k] || {})[j]; e.innerHTML = face(b[3] || it.a, it, !f); if (f) e.classList.add(f); });
       else if (it.k === 'count') it.spots.forEach((b, j) => { const e = mk('cnt' + (b.length === 4 ? ' bar' : ''), b.length === 4 ? b : circ(b[0], b[1], Math.max(b[2], 24)), j), n = (st.v[k] || []).indexOf(j); if (n >= 0) countMark(e, it, n); });
       else if (it.k === 'cut') cutItem(mk('cut', cutBox(it)), k);
@@ -257,12 +372,14 @@ function show(i, dir, quiet) {
     });
     (pg.items || []).forEach((it, k) => { if (it.k === 'count' && it.tens && (S(pg.n).v[k] || []).length) { const g = S(pg.n).v[k]; if (g.length < it.spots.length) tensTray(pg, k); else if (S(pg.n).st[k]) tensTray(pg, k, `${Math.floor(g.length / 10)} tens + ${g.length % 10} ones`); else { g.length = 0; page.querySelectorAll(`.item.cnt[data-i="${k}"]`).forEach(e => { e.textContent = ''; e.className = 'item cnt'; }); } } });   // left in the middle of the look-back: count again
     sizeInk(); drawInk(); $('#pen').hidden = !pg.draw; setPen(!!pg.draw);
+    $('#zoomBtn').hidden = !pg.focus; if (pg.focus && (!pg.story || S(pg.n).read)) setTimeout(() => { if (B.pages[P] === pg && $('#story').hidden) zoom(true); }, 600);   // a story page zooms in after its reading
     $('#prev').disabled = i === 0; $('#next').disabled = i === B.pages.length - 1; $('#next').classList.remove('wiggle');
     document.querySelectorAll('#dots i').forEach(d => { d.classList.toggle('now', +d.dataset.n === pg.n); d.classList.toggle('done', !!(state[d.dataset.n] || {}).done); });
     pad.hidden = true;
     $('#done').hidden = !pg.draw || S(pg.n).done || !!pg.items;
     if (S(pg.n).done && pg.right) card('ok', 'You did it!', pg.right, pg.ko, !quiet);
     else card('read', pg.items ? (pg.items.some(t => t.k === 'say' || t.say || t.says) ? 'Let’s speak!' : 'Let’s try!') : pg.draw ? 'Let’s draw!' : pg.n === 0 ? 'Book ' + (B.number || 1) : 'Listen', pg.say || '', null, !quiet);
+    $('#storyBtn').hidden = !pg.story; if (pg.story && !S(pg.n).read && !quiet) setTimeout(() => { if (B.pages[P] === pg) openStory(pg); }, 500);
     page.className = dir ? (dir > 0 ? 'out-r' : 'out-l') : '';
     requestAnimationFrame(() => requestAnimationFrame(() => { page.className = pg.draw && pen ? 'pen' : ''; }));
     if (pg.items) { const first = pg.items.findIndex((_, k) => !S(pg.n).st[k]); if (first >= 0 && !S(pg.n).done && AUTO.includes(pg.items[first].k)) setTimeout(() => pick(first, true), 500); }   // speaking pages wait for the child's tap, so Penny can finish her line
@@ -294,7 +411,7 @@ $('#again').onclick = () => say(lastSay);
 $('#ko').onclick = () => { $('#kotext').hidden = false; say(lastKo, 'ko-KR'); };
 $('#snd').onclick = e => { sound = !sound; e.currentTarget.classList.toggle('off', !sound); Voice.mute(!sound); };
 $('#prev').onclick = () => show(P - 1, -1); $('#next').onclick = () => show(P + 1, 1);
-$('#home').onclick = () => { if (WEEK && B.weeks) { pop(false); B.pages = ALL; weeksMenu(); } else location.href = '../demo/street.html'; };   // inside a week: back to the four weeks
+$('#home').onclick = () => { if (WEEK && B.weeks) { pop(false); B.pages = ALL; weeksMenu(); } else if (PART) { pop(false); partsMenu(); } else location.href = '../demo/street.html'; };   // a week → its weeks → the three programmes → the street   // inside a week: back to the four weeks
 /* swipe */
 let sx = null; page.addEventListener('pointerdown', e => { if (!pen) sx = { x: e.clientX, y: e.clientY }; });
 addEventListener('pointerup', e => { if (sx) { const d = Turn.dx(e, sx); if (Math.abs(d) > 80) show(P + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); } sx = null; });
@@ -376,7 +493,7 @@ function tensReview(pg, k) {            // the lesson again: ten, twenty, thirty
 const AUTO = ['num', 'cmp', 'drop', 'count', 'cut'], esc = t => String(t).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function ghost(e, it, st, k) {
   const show = (B.guide || 'always') === 'always' || (st.t[k] || 0) > 0;
-  e.innerHTML = show ? `<svg class="ghost" viewBox="0 0 ${it.k === 'cmp' ? 60 : 100} 60"><text x="${it.k === 'cmp' ? 30 : 50}" y="46" text-anchor="middle">${esc([].concat(it.a)[0])}</text></svg>` : '';
+  e.innerHTML = show ? `<svg class="ghost" viewBox="0 0 ${it.k === 'cmp' ? 60 : Math.max(100, it.w / it.h * 60)} 60"><text x="${it.k === 'cmp' ? 30 : Math.max(100, it.w / it.h * 60) / 2}" y="46" text-anchor="middle">${esc([].concat(it.a)[0])}</text></svg>` : '';
 }
 function face(v, it, guide) {         // one shape: as a tile, placed on the page, or (guide) its faint dotted outline
   const col = (it && it.color) || '#57a8dc', g = guide ? 'fill="none" stroke="#6b7180" stroke-width="3.4" stroke-dasharray="6 5" opacity=".7"' : null;
@@ -464,13 +581,13 @@ function pick(k, quiet) {
   if (it.k === 'drop') { st.at = null; const got = st.v[k] || {}, next = it.spots.findIndex((_, j) => !got[j]); page.querySelectorAll(`.item[data-i="${k}"]`).forEach(e => e.classList.toggle('sel', +e.dataset.o === next)); }
   if (!quiet && it.ask) card('read', 'Let’s try!', it.ask);
   const t = tiles(pg, k);
-  pad.className = 'tiles' + (t.length === 3 ? ' three' : '');
+  pad.className = 'tiles' + (t.length === 3 ? ' three' : '') + (it.k === 'num' && it.opts ? ' words' : '') + (it.long ? ' long' : '');
   pad.innerHTML = t.map(v => `<button data-v="${esc(v)}">${face(v, it)}</button>`).join('');
   pad.hidden = false;
 }
 /* the answer tiles: the right answer among three others from the same page (or its neighbours), always in the same order for a box */
 function tiles(pg, k) {
-  const it = pg.items[k]; if (it.k === 'cmp') return ['<', '>']; if (it.k === 'drop') return it.opts;
+  const it = pg.items[k]; if (it.focus && pg.focusNow !== it.focus) { pg.focusNow = it.focus; if (ZM) zoom(true); } pad.classList.toggle('words', it.k === 'num' && !!it.opts); pad.classList.toggle('long', !!it.long); stage.classList.toggle('longpad', !!it.long); if (it.k === 'cmp') return ['<', '>']; if (it.k === 'drop' || it.opts) return it.opts;
   const mine = [].concat(it.a), others = [...new Set(pg.items.filter(o => o.k === 'num').flatMap(o => [].concat(o.a)))].filter(v => !mine.includes(v));
   let seed = pg.n * 131 + k * 17 + 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, mix = a => a.map(v => [rnd(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const a = +mine[0], near = [a + 1, a - 1, a + 10, a - 10, a + 2, a + 3].filter(n => n >= 0).map(String).filter(v => !mine.includes(v));
@@ -514,7 +631,7 @@ function check(k) {
   const pg = B.pages[P], it = pg.items[k], st = S(pg.n), el = page.querySelector(`.item[data-i="${k}"]`);
   const ok = [].concat(it.a).includes(st.v[k]) && pairOk(pg, k);
   if (ok) {
-    st.st[k] = 'ok'; el.className = 'item ' + it.k + ' ok'; sparks(el);
+    st.st[k] = 'ok'; el.className = 'item ' + it.k + (it.opts ? ' word' : '') + (it.small ? ' small' : '') + ' ok'; sparks(el);
     const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
     if (it.said) { card('ok', cheer, it.said, null, false); say(it.said); const last = !pg.items.some((_, n) => !st.st[n]);      // the whole answer out loud: "24 is less than 33."
       const next = pg.items.find((_, n) => !st.st[n]);
@@ -526,7 +643,7 @@ function check(k) {
   if (st.t[k] < 2) { card('try', 'Let’s look again!', it.hint || pg.hint || 'Look at the page again.', null);
     setTimeout(() => { if (!st.st[k] && B.pages[P] === pg) { st.v[k] = ''; el.classList.remove('bad'); ghost(el, it, st, k); } }, 900); return; }
   // second try: Penny shows the answer and why
-  const ans = [].concat(it.a)[0]; st.v[k] = ans; st.st[k] = 'shown'; el.textContent = ans; el.className = 'item ' + it.k + ' shown';
+  const ans = [].concat(it.a)[0]; st.v[k] = ans; st.st[k] = 'shown'; el.textContent = ans; el.className = 'item ' + it.k + (it.opts ? ' word' : '') + (it.small ? ' small' : '') + ' shown';
   card('show', 'Here it is!', (it.why || `The answer is ${ans}.`) + ' Let’s keep going.', null);
   setTimeout(nextItem, 2600);
 }
@@ -550,7 +667,7 @@ function pageDone(pg) {
   $('#next').classList.add('wiggle'); $('#done').hidden = true;
 }
 function sparks(el) {
-  const bk = $('#book'), cx = bk.offsetLeft + el.offsetLeft + el.offsetWidth / 2, cy = bk.offsetTop + el.offsetTop + el.offsetHeight / 2;   // stage units, turned or not
+  const bk = $('#book'), Zk = ZM || { k: 1, dx: 0, dy: 0 }, cx = bk.offsetLeft + Zk.dx + (el.offsetLeft + el.offsetWidth / 2) * Zk.k, cy = bk.offsetTop + Zk.dy + (el.offsetTop + el.offsetHeight / 2) * Zk.k;   // stage units, turned or not
   for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'spark'; const a = i / 10 * Math.PI * 2;
     Object.assign(d.style, { left: cx + 'px', top: cy + 'px', background: ['#ffc531', '#2fbf83', '#ff7d55', '#57a8dc'][i % 4], '--dx': Math.cos(a) * 70 + 'px', '--dy': Math.sin(a) * 70 + 'px' });
     $('#party').appendChild(d); setTimeout(() => d.remove(), 720); }
