@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="myb1x1hn";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=myb1x1hn"></script>
+<meta charset="utf-8"><script>(function(){var V="myb3riuv";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=myb3riuv"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -193,7 +193,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
 <div id="rot">
 <div class="bg"></div><div class="veil"></div>
 <div id="stage">
-  <button class="btn" id="home" aria-label="Back to the street"><svg viewBox="0 0 100 100"><path d="M16 50 L50 18 L84 50 L84 86 L60 86 L60 62 L40 62 L40 86 L16 86 Z" fill="#2b2d3a"/></svg></button>
+  <button class="btn" id="home" aria-label="Back to the books"><svg viewBox="0 0 100 100"><path d="M16 50 L50 18 L84 50 L84 86 L60 86 L60 62 L40 62 L40 86 L16 86 Z" fill="#2b2d3a"/></svg></button>
   <button class="btn" id="film" aria-label="Watch the video again" hidden><svg viewBox="0 0 100 100"><rect x="12" y="24" width="56" height="52" rx="10" fill="#2b2d3a"/><path d="M68 44 L90 30 L90 70 L68 56 Z" fill="#2b2d3a"/><path d="M34 38 L52 50 L34 62 Z" fill="#ffc531"/></svg></button>
   <button class="btn" id="pen" aria-label="Crayon" hidden><svg viewBox="0 0 100 100"><path d="M24 76 L66 22 L80 33 L38 87 L20 92 Z" fill="#ff7d55"/><path d="M66 22 L72 14 L86 25 L80 33 Z" fill="#2b2d3a"/></svg></button>
   <button class="btn" id="snd" aria-label="Sound"><svg viewBox="0 0 100 100"><path d="M16 38 L34 38 L58 16 L58 84 L34 62 L16 62 Z" fill="#2b2d3a"/><path d="M70 32 Q82 50 70 68 M80 22 Q98 50 80 78" stroke="#2b2d3a" stroke-width="8" fill="none" stroke-linecap="round"/></svg></button>
@@ -222,9 +222,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=myb1x1hn"></script>
-<script src="../kit/voice.js?v=myb1x1hn"></script>
-<script src="../kit/turn.js?v=myb1x1hn"></script>
+<script src="../voice/clips.js?v=myb3riuv"></script>
+<script src="../kit/voice.js?v=myb3riuv"></script>
+<script src="../kit/turn.js?v=myb3riuv"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -411,7 +411,7 @@ $('#again').onclick = () => say(lastSay);
 $('#ko').onclick = () => { $('#kotext').hidden = false; say(lastKo, 'ko-KR'); };
 $('#snd').onclick = e => { sound = !sound; e.currentTarget.classList.toggle('off', !sound); Voice.mute(!sound); };
 $('#prev').onclick = () => show(P - 1, -1); $('#next').onclick = () => show(P + 1, 1);
-$('#home').onclick = () => { if (WEEK && B.weeks) { pop(false); B.pages = ALL; weeksMenu(); } else if (PART) { pop(false); partsMenu(); } else location.href = '../demo/street.html'; };   // a week → its weeks → the three programmes → the street   // inside a week: back to the four weeks
+$('#home').onclick = () => { if (WEEK && B.weeks) { pop(false); B.pages = ALL; weeksMenu(); } else if (PART) { pop(false); partsMenu(); } else location.href = '../demo/street.html#open=books'; };   // a week → its weeks → the three programmes → the street   // inside a week: back to the four weeks
 /* swipe */
 let sx = null; page.addEventListener('pointerdown', e => { if (!pen) sx = { x: e.clientX, y: e.clientY }; });
 addEventListener('pointerup', e => { if (sx) { const d = Turn.dx(e, sx); if (Math.abs(d) > 80) show(P + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); } sx = null; });
