@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="mybb9q9z";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=mybb9q9z"></script>
+<meta charset="utf-8"><script>(function(){var V="mybdd89y";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=mybdd89y"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Literacy and Math 1</title>
@@ -227,9 +227,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f4e3c8;font-family:Fr
   <div id="party"></div>
 </div>
 </div>
-<script src="../voice/clips.js?v=mybb9q9z"></script>
-<script src="../kit/voice.js?v=mybb9q9z"></script>
-<script src="../kit/turn.js?v=mybb9q9z"></script>
+<script src="../voice/clips.js?v=mybdd89y"></script>
+<script src="../kit/voice.js?v=mybdd89y"></script>
+<script src="../kit/turn.js?v=mybdd89y"></script>
 <script>
 const id = new URLSearchParams(location.search).get('b') || 'eps-lm-1';
 const s = document.createElement('script'); s.src = id + '/book.js'; s.onload = start; document.head.appendChild(s);
@@ -284,7 +284,7 @@ function partsMenu() {
 function openWeek(w, wantPage, noVideo) {
   WEEK = w; B.pages = w.pages ? w.pages.map(n => ALL.find(p => p.n === n)).filter(Boolean) : ALL.filter(p => p.n >= w.from && p.n <= w.to);
   $('#weeks').hidden = true; stage.classList.remove('menu'); $('#film').hidden = !w.video;
-  const t = $('#wk'); t.hidden = false; t.style.background = w.color; t.innerHTML = `Week ${w.n}<i>${w.title}</i>`;
+  const t = $('#wk'); t.hidden = false; t.style.background = w.color; t.innerHTML = `Week ${w.n}<i>${w.title}</i>`; t.style.left = t.style.right = ''; if (t.offsetLeft + t.offsetWidth > 1392) { t.style.left = 'auto'; t.style.right = '144px'; }   // a long title grows to the left, not under the speaker button
   $('#dots').innerHTML = B.pages.map(p => p.items || p.draw ? `<i data-n="${p.n}"></i>` : '').join('');
   const at = Math.max(0, B.pages.findIndex(p => p.n === wantPage));
   if (w.video && !noVideo) { show(at, 0, true); playVideo(() => { const pg = B.pages[P]; if (pg && pg.story && !S(pg.n).read) openStory(pg); else say(lastSay); }); } else show(at, 0);   // a story page: the video hands over to the reading
