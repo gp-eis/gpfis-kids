@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><script>(function(){var V="myb3riuv";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=myb3riuv"></script>
+<meta charset="utf-8"><script>(function(){var V="myb61tcx";try{fetch("../version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.href)}).catch(function(){})}catch(e){}if(window.top===window.self){var m=function(){var d=document.createElement("div");d.textContent=V;d.style.cssText="position:fixed;right:3px;bottom:2px;z-index:2147483647;font:9px/1 monospace;color:#fff;background:rgba(0,0,0,.35);padding:1px 3px;border-radius:3px;pointer-events:none";document.body&&document.body.appendChild(d)};document.body?m():addEventListener("DOMContentLoaded",m)}})();</script><script src="../kit/volume.js?v=myb61tcx"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GPFIS · Story Street</title>
@@ -169,10 +169,10 @@ html,body{margin:0;height:100%;background:linear-gradient(#8fcff5 0 45%,#79c066 
 <button class="btn" id="me" aria-label="Who's playing"><img src="../ext/faces/face-ria.webp" alt=""></button>
 <button class="btn" id="snd" aria-label="Sound"><svg viewBox="0 0 100 100"><path d="M16 38 L34 38 L58 16 L58 84 L34 62 L16 62 Z" fill="#2b2d3a"/><path d="M70 32 Q82 50 70 68 M80 22 Q98 50 80 78" stroke="#2b2d3a" stroke-width="8" fill="none" stroke-linecap="round"/></svg></button>
 </div>
-<script src="../voice/clips.js?v=myb3riuv"></script>
-<script src="../kit/voice.js?v=myb3riuv"></script>
-<script src="../kit/turn.js?v=myb3riuv"></script>
-<script src="../kit/track.js?v=myb3riuv"></script>
+<script src="../voice/clips.js?v=myb61tcx"></script>
+<script src="../kit/voice.js?v=myb61tcx"></script>
+<script src="../kit/turn.js?v=myb61tcx"></script>
+<script src="../kit/track.js?v=myb61tcx"></script>
 <script>
 const stage = document.getElementById('stage'), P = document.getElementById('penny'), img = document.getElementById('pimg'), bub = document.getElementById('bub');
 /* Penny is whole-body pose pictures drawn from GP's Penny (art/penny, one ChatGPT pose sheet so she is the same girl in
@@ -369,7 +369,7 @@ document.querySelectorAll('.spot').forEach(el => {
 function waitThen(k, fn) { const t = setInterval(() => { if (at === k && !target) { clearInterval(t); setTimeout(() => fn(k), 500); } }, 60); }
 /* the three programmes are not live yet: their doors open to an Opening soon screen (the door links go here when a programme goes live) */
 const SOON = { pbl: 'Start PBL opens in January! See you soon!', lgr: "Let's Go Readers opens in January! See you soon!", fm: 'Fresh Math opens in January! See you soon!' };
-const LIVE = { pbl: '../play.html?v=myb3riuv&u=pbl/index.html', lgr: '../play.html?v=myb3riuv&u=lgr/kingdom.html', fm: '../play.html?v=myb3riuv&u=fm/index.html' };   // put a programme's address here to make its door open it
+const LIVE = { pbl: '../play.html?v=myb61tcx&u=pbl/index.html', lgr: '../play.html?v=myb61tcx&u=lgr/kingdom.html', fm: '../play.html?v=myb61tcx&u=fm/index.html' };   // put a programme's address here to make its door open it
 /* the book list: Book N opens in its month (Book 1 = March 2027; before that Book 1 shows as the first look) and every earlier
    book stays open. HAVE = the numbers whose pages are built; an open number without pages yet says Coming soon. (#month=N: for checking) */
 const OPENN = (() => { const m = location.hash.match(/month=(\d+)/); if (m) return Math.max(1, Math.min(24, +m[1])); const d = new Date(); return Math.max(1, Math.min(24, (d.getFullYear() - 2027) * 12 + d.getMonth() - 2 + 1)); })();
@@ -420,7 +420,7 @@ if (pose[1]) { pos = { x: 760, y: 900 }; place(); if (POSES[pose[1]]) { setPose(
 /* opening: Penny walks in from the corner */
 if (!fromHall && !/scene=/.test(location.hash)) { pos = { x: 1620, y: 793 }; place(); P.classList.add('left'); setTimeout(() => walkTo('home'), 300);   /* she walks in along the garden path */ }
 </script>
-<script src="../kit/talk.js?v=myb3riuv"></script>
-<script src="street-fun.js?v=myb3riuv"></script>
-<script src="star-board.js?v=myb3riuv"></script>
+<script src="../kit/talk.js?v=myb61tcx"></script>
+<script src="street-fun.js?v=myb61tcx"></script>
+<script src="star-board.js?v=myb61tcx"></script>
 </html>

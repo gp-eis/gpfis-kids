@@ -13,7 +13,7 @@ window.BOOK = {
     part('pbl', 'Start PBL', 'All About Me', '#3b82c4', 1,
       [['The Story of My Name', [2], 'videos/pbl-week-1.mp4'], ['My Appearance', [3], 'videos/pbl-week-2.mp4'], ['My Style', [4], 'videos/pbl-week-3.mp4'], ['My Personality', [5, 17], 'videos/pbl-week-4.mp4']]),
     part('lgr', 'Let’s Go Readers', 'Letters Aa Bb Cc Dd', '#e9a91c', 6,
-      [['Letter A · People and Be Verbs', [7]], ['Letter B · Animals and Action Verbs', [8]], ['Letter C · Things and Feeling Verbs', [9]], ['Letter D · Places and Verbs', [10, 18]]]),
+      [['Letter A · People and Be Verbs', [7], 'videos/lgr-week-1.mp4'], ['Letter B · Animals and Action Verbs', [8], 'videos/lgr-week-2.mp4'], ['Letter C · Things and Feeling Verbs', [9], 'videos/lgr-week-3.mp4'], ['Letter D · Places and Verbs', [10, 18], 'videos/lgr-week-4.mp4']]),
     part('math', 'Fresh Math', 'My World of Shapes', '#4faa5f', 11,
       [['Circles, Triangles, and Squares', [12]], ['Ovals, Triangles, and Quadrilaterals', [13]], ['Polygons', [14]], ['Solid Shapes', [15, 18]]]),
   ],
